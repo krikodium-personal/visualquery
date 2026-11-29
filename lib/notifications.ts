@@ -1,4 +1,6 @@
+import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { fireLimitReachedEvent } from "@/lib/automations/engine";
 
 export const NOTIFICATION_WINDOW_DAYS = 30;
 
@@ -45,6 +47,9 @@ export async function notifyResponseCompleted(surveyId: string, collectorId: str
         create: { ...base, type: "limit_reached", day: `once-${collectorId}`, count: 1, detail: collector.name },
         update: {},
       });
+      if (collectorId && collector._count.responses === collector.responseLimit) {
+        after(() => fireLimitReachedEvent(surveyId, collectorId).catch((e) => console.error("Automations", e)));
+      }
     }
   } catch (error) {
     console.error("No se pudo registrar la notificación", error);

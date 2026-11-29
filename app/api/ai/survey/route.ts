@@ -68,7 +68,9 @@ export async function POST(request: Request) {
   const userId = session.user.id;
   const limit = Number(process.env.AI_DAILY_LIMIT) || DEFAULT_DAILY_LIMIT;
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const used = await prisma.aiGeneration.count({ where: { userId, createdAt: { gte: since } } });
+  const used = await prisma.aiGeneration.count({
+    where: { userId, createdAt: { gte: since }, status: { not: "automation" } },
+  });
   if (used >= limit) {
     return Response.json(
       { error: `Llegaste al límite de ${limit} generaciones por día. Vuelve a intentarlo mañana.` },
@@ -83,7 +85,7 @@ export async function POST(request: Request) {
     const now = new Date();
     const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
     const usedMonth = await prisma.aiGeneration.aggregate({
-      where: { userId, createdAt: { gte: monthStart }, status: "succeeded" },
+      where: { userId, createdAt: { gte: monthStart }, status: { in: ["succeeded", "automation"] } },
       _sum: { inputTokens: true, outputTokens: true },
     });
     const remaining =

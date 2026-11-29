@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { fireContactAddedEvent } from "@/lib/automations/engine";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { ActionResult } from "@/lib/action-result";
@@ -18,6 +20,22 @@ async function requireUserId(): Promise<string | null> {
 }
 
 const refresh = () => revalidatePath("/contacts");
+
+/** Adds contacts to a group and starts the «contact added» automations for the ones that were not in it yet. */
+async function joinGroup(userId: string, contactIds: string[], groupId: string) {
+  if (contactIds.length === 0) return;
+  const already = await prisma.contactGroupMember.findMany({
+    where: { groupId, contactId: { in: contactIds } },
+    select: { contactId: true },
+  });
+  const had = new Set(already.map((m) => m.contactId));
+  const added = contactIds.filter((id) => !had.has(id));
+  await prisma.contactGroupMember.createMany({
+    data: contactIds.map((contactId) => ({ contactId, groupId })),
+    skipDuplicates: true,
+  });
+  if (added.length > 0) after(() => fireContactAddedEvent(userId, added, groupId).catch((e) => console.error(e)));
+}
 
 const groupNameSchema = z.string().trim().min(1, "Ingresá un nombre").max(60);
 
@@ -53,9 +71,8 @@ export async function createContact(
     groupId = found?.id ?? null;
   }
 
-  await prisma.contact.create({
-    data: { ...parsed.data, userId, ...(groupId ? { groups: { create: { groupId } } } : {}) },
-  });
+  const created = await prisma.contact.create({ data: { ...parsed.data, userId } });
+  if (groupId) await joinGroup(userId, [created.id], groupId);
   refresh();
   return {};
 }
@@ -153,10 +170,7 @@ export async function importContacts(
       where: { userId, email: { in: unique.map((row) => row.email) } },
       select: { id: true },
     });
-    await prisma.contactGroupMember.createMany({
-      data: all.map((c) => ({ contactId: c.id, groupId: groupId! })),
-      skipDuplicates: true,
-    });
+    await joinGroup(userId, all.map((c) => c.id), groupId);
   }
   refresh();
   return {
@@ -206,10 +220,7 @@ export async function addContactsToGroup(contactIds: string[], groupId: string):
   const group = await prisma.contactGroup.findFirst({ where: { id: groupId, userId }, select: { id: true } });
   if (!group) return { error: "Grupo no encontrado" };
   const owned = await prisma.contact.findMany({ where: { userId, id: { in: contactIds } }, select: { id: true } });
-  await prisma.contactGroupMember.createMany({
-    data: owned.map((c) => ({ contactId: c.id, groupId })),
-    skipDuplicates: true,
-  });
+  await joinGroup(userId, owned.map((c) => c.id), groupId);
   refresh();
   return {};
 }

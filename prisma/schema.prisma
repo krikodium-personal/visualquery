@@ -7,13 +7,13 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  passwordHash String
-  name         String?
+  id              String   @id @default(cuid())
+  email           String   @unique
+  passwordHash    String
+  name            String?
   // Alerts for new responses (SurveyMonkey "Alertas de respuestas").
-  notifyResponses Boolean @default(true)
-  createdAt    DateTime @default(now())
+  notifyResponses Boolean  @default(true)
+  createdAt       DateTime @default(now())
 
   surveys       Survey[]
   notifications Notification[]
@@ -21,6 +21,7 @@ model User {
   contactGroups ContactGroup[]
   comments      SurveyComment[]
   aiGenerations AiGeneration[]
+  automations   Automation[]
 }
 
 enum SurveyStatus {
@@ -66,10 +67,10 @@ model Survey {
   welcomeText        String?
   welcomeButtonLabel String?
 
-  thankYouTitle String?
-  thankYouText  String?
+  thankYouTitle     String?
+  thankYouText      String?
   thankYouImageUrl  String?
-  thankYouImageMode String @default("header") // header | background
+  thankYouImageMode String  @default("header") // header | background
 
   // Saved Análisis views (filters + compare groups), JSON array.
   analysisViews Json @default("[]")
@@ -82,13 +83,13 @@ model Survey {
   // URL parameters captured with each response: [{ name, label? }].
   customVariables Json @default("[]")
 
-  questions     Question[]
-  edges         Edge[]
-  responses     Response[]
-  notifications Notification[]
-  collectors    Collector[]
+  questions      Question[]
+  edges          Edge[]
+  responses      Response[]
+  notifications  Notification[]
+  collectors     Collector[]
   questionGroups QuestionGroup[]
-  comments      SurveyComment[]
+  comments       SurveyComment[]
 }
 
 enum QuestionType {
@@ -113,30 +114,30 @@ enum QuestionType {
 }
 
 model Question {
-  id                    String       @id @default(cuid())
+  id                    String         @id @default(cuid())
   surveyId              String
-  survey                Survey       @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  survey                Survey         @relation(fields: [surveyId], references: [id], onDelete: Cascade)
   // Canvas group ("Datos personales", …) the card belongs to, if any.
   groupId               String?
   group                 QuestionGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
   type                  QuestionType
   title                 String
   options               Json? // array of { value, label, isCorrect?, points? } for choice types
-  positionX             Float        @default(0)
-  positionY             Float        @default(0)
-  isRoot                Boolean      @default(false)
-  required              Boolean      @default(true)
-  scoringEnabled        Boolean      @default(false)
+  positionX             Float          @default(0)
+  positionY             Float          @default(0)
+  isRoot                Boolean        @default(false)
+  required              Boolean        @default(true)
+  scoringEnabled        Boolean        @default(false)
   minSelections         Int?
   maxSelections         Int?
   selectionErrorMessage String?
   requiredErrorMessage  String?
   description           String?
-  randomizeOptions      Boolean      @default(false)
+  randomizeOptions      Boolean        @default(false)
   orderMode             String? // "random" | "alphabetical" | "flip"; null = random
-  keepLastOption        Boolean      @default(false)
-  createdAt             DateTime     @default(now())
-  updatedAt             DateTime     @updatedAt
+  keepLastOption        Boolean        @default(false)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
 
   outgoingEdges Edge[]   @relation("SourceQuestion")
   incomingEdges Edge[]   @relation("TargetQuestion")
@@ -160,16 +161,16 @@ model Edge {
 }
 
 model Response {
-  id          String    @id @default(cuid())
-  surveyId    String
-  survey      Survey    @relation(fields: [surveyId], references: [id], onDelete: Cascade)
-  startedAt   DateTime  @default(now())
-  completedAt DateTime?
+  id           String     @id @default(cuid())
+  surveyId     String
+  survey       Survey     @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  startedAt    DateTime   @default(now())
+  completedAt  DateTime?
   // Collector (link) the respondent came through; null once that collector is deleted.
-  collectorId String?
-  collector   Collector? @relation(fields: [collectorId], references: [id], onDelete: SetNull)
+  collectorId  String?
+  collector    Collector? @relation(fields: [collectorId], references: [id], onDelete: SetNull)
   // Respondent reached a "Descalificar" destination (kept apart from real results).
-  disqualified Boolean   @default(false)
+  disqualified Boolean    @default(false)
   // Values of the survey's custom variables read from the link, { name: value }.
   variables    Json?
 
@@ -283,19 +284,19 @@ model ContactGroupMember {
 
 /// Notes left on a survey or one of its questions in the editor (SurveyMonkey "Comentarios").
 model SurveyComment {
-  id         String    @id @default(cuid())
+  id         String          @id @default(cuid())
   surveyId   String
-  survey     Survey    @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  survey     Survey          @relation(fields: [surveyId], references: [id], onDelete: Cascade)
   questionId String? // null = the survey as a whole; no FK so a deleted question keeps its notes
   authorId   String
-  author     User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  author     User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
   parentId   String?
   parent     SurveyComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
   replies    SurveyComment[] @relation("CommentReplies")
   body       String
   resolvedAt DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  createdAt  DateTime        @default(now())
+  updatedAt  DateTime        @updatedAt
 
   @@index([surveyId, questionId])
 }
@@ -315,16 +316,60 @@ model QuestionGroup {
 
 /// One request to generate a survey with AI: used to rate-limit per user and to track cost.
 model AiGeneration {
-  id           String   @id @default(cuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  surveyId     String? // the draft it produced (no FK: the survey may be deleted later)
-  status       String   @default("started") // started | succeeded | failed
-  model        String?
-  inputTokens  Int?
-  outputTokens Int?
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  surveyId      String? // the draft it produced (no FK: the survey may be deleted later)
+  status        String   @default("started") // started | succeeded | failed
+  model         String?
+  inputTokens   Int?
+  outputTokens  Int?
   questionCount Int? // questions in the generated survey (counts against the monthly AI allowance)
-  createdAt    DateTime @default(now())
+  createdAt     DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+/// Flow that reacts to something (a response, a full quota, a date) and runs steps in order.
+/// trigger and steps are JSON validated with zod (lib/automations/types.ts), so adding trigger
+/// or step types needs no migration.
+model Automation {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  status         String    @default("draft") // draft | active | stopped
+  trigger        Json
+  steps          Json      @default("[]")
+  triggeredCount Int       @default(0)
+  // Scheduled automations: next time the cron should fire it (null when finished or not scheduled).
+  nextRunAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  runs AutomationRun[]
+
+  @@index([userId, updatedAt])
+  @@index([status, nextRunAt])
+}
+
+/// One execution of an automation. A delay step parks the run (status "waiting") until resumeAt;
+/// the cron picks it up and continues from stepIndex.
+model AutomationRun {
+  id           String     @id @default(cuid())
+  automationId String
+  automation   Automation @relation(fields: [automationId], references: [id], onDelete: Cascade)
+  status       String     @default("running") // running | waiting | succeeded | failed
+  stepIndex    Int        @default(0)
+  // What fired it: { responseId?, surveyId?, collectorId?, contactId?, ... } plus step outputs (e.g. ai text).
+  context      Json
+  resumeAt     DateTime?
+  // [{ step, type, status, at, detail? }] — shown in the automation's history.
+  log          Json       @default("[]")
+  error        String?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([automationId, createdAt])
+  @@index([status, resumeAt])
 }

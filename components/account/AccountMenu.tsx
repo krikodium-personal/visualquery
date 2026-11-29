@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, History, LogOut, Plug, UserRound, Users } from "lucide-react";
+import { BookOpen, History, LogOut, Plug, UserRound, Users, Workflow } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +22,7 @@ const ITEMS = [
   { href: "/account", label: "Mi cuenta", icon: UserRound },
   { href: "/library", label: "Biblioteca", icon: BookOpen },
   { href: "/contacts", label: "Contactos", icon: Users },
+  { href: "/automations", label: "Automatizaciones", icon: Workflow },
   { href: "/integrations", label: "Aplicaciones e integraciones", icon: Plug },
   { href: "/changelog", label: "Novedades", icon: History },
 ];

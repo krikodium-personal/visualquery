@@ -4,7 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { MAX_VARIABLE_VALUE_LENGTH, parseCustomVariables } from "@/lib/custom-variables";
 import { answerMatchesOption, resolveAnswerAction, type AnswerValue } from "@/lib/flow-engine";
 import { fullQuotaValues } from "@/lib/quotas";
+import { after } from "next/server";
 import { notifyResponseCompleted } from "@/lib/notifications";
+import { fireResponseEvent } from "@/lib/automations/engine";
 import { collectorClosedReason } from "@/lib/collectors";
 import {
   countAnsweredMatrixRows,
@@ -173,6 +175,7 @@ export async function completeResponse(responseId: string) {
     data: { completedAt: new Date() },
   });
   await notifyResponseCompleted(response.surveyId, response.collectorId);
+  after(() => fireResponseEvent(responseId).catch((e) => console.error("Automations", e)));
 }
 
 /**
@@ -209,4 +212,5 @@ export async function disqualifyResponse(responseId: string) {
     where: { id: responseId },
     data: { completedAt: new Date(), disqualified: true },
   });
+  after(() => fireResponseEvent(responseId).catch((e) => console.error("Automations", e)));
 }

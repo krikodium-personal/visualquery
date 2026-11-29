@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "visualquery",
-  "main": ".open-next/worker.js",
+  "main": "worker.js",
   "compatibility_date": "2026-09-17",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
@@ -13,6 +13,7 @@
     "NEXTAUTH_URL": "https://visualquery.krikodium.workers.dev",
     "AUTH_TRUST_HOST": "true"
   },
+  "triggers": { "crons": ["*/5 * * * *"] },
   "observability": {
     "enabled": true
   }
