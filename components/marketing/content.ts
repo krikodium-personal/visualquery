@@ -146,7 +146,7 @@ const es = {
         "Respuestas individuales, filtros, comparación y vistas guardadas",
         "Exportación a CSV",
       ],
-      bars: ["Empezaron", "Respondieron «Mala»", "Dejaron su contacto"],
+      flow: { aria: "Recorrido de las personas por el mapa de la encuesta", start: "Empezaron", bad: "Respondieron «Mala»", other: "Otras respuestas", contact: "Dejaron su contacto", end: "Terminaron" },
     },
     links: {
       title: "Un enlace para cada canal",
@@ -472,7 +472,7 @@ const en: Content = {
         "Individual responses, filters, comparison and saved views",
         "CSV export",
       ],
-      bars: ["Started", "Answered “Bad”", "Left their contact"],
+      flow: { aria: "How people moved through the survey map", start: "Started", bad: "Answered “Bad”", other: "Other answers", contact: "Left their contact", end: "Finished" },
     },
     links: {
       title: "A link for every channel",

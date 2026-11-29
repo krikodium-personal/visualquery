@@ -259,17 +259,7 @@ export function Features({ t }: { t: Content["features"] }) {
         text={t.route.text}
         points={t.route.points}
         visual={
-          <div className="flex flex-col gap-3 text-sm">
-            {t.route.bars.map((label, i) => {
-              const pct = [100, 18, 11][i];
-              return (
-                <div key={label}>
-                  <div className="mb-1 flex justify-between"><span>{label}</span><span className="tabular-nums text-muted-foreground">{pct}%</span></div>
-                  <div className="h-2 rounded-full bg-muted"><div className="h-2 rounded-full bg-[#2e9e6b]" style={{ width: `${pct}%` }} /></div>
-                </div>
-              );
-            })}
-          </div>
+          <RouteFlow t={t.route.flow} />
         }
       />
 
@@ -410,5 +400,38 @@ export function MarketingFooter({ t }: { t: Content["footer"] }) {
         </nav>
       </div>
     </footer>
+  );
+}
+
+/* ---------- Recorrido: el mismo mapa, con el caudal de gente en cada rama ---------- */
+
+function RouteFlow({ t }: { t: Content["features"]["route"]["flow"] }) {
+  const GREEN = "#2e9e6b";
+  const RED = "#d6463b";
+  // Edge thickness is proportional to how many people took it (out of 200).
+  const w = (n: number) => Math.max(3, (n / 200) * 26);
+  const node = (x: number, y: number, label: string, n: number, color?: string) => (
+    <g>
+      <rect x={x} y={y} width={120} height={50} rx={10} className="fill-card stroke-border" strokeWidth={1.5} />
+      {color ? <rect x={x} y={y + 10} width={4} height={30} rx={2} fill={color} /> : null}
+      <text x={x + 14} y={y + 21} fontSize={11} className="fill-muted-foreground">{label}</text>
+      <text x={x + 14} y={y + 40} fontSize={15} fontWeight={600} className="fill-foreground">{n}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 460 250" role="img" aria-label={t.aria} className="block h-auto w-full">
+      <g fill="none" strokeLinecap="butt" opacity={0.55}>
+        <path d="M120 125 C150 125 150 45 180 45" stroke={RED} strokeWidth={w(36)} />
+        <path d="M120 125 C150 125 150 205 180 205" stroke={GREEN} strokeWidth={w(164)} />
+        <path d="M300 45 L340 45" stroke={GREEN} strokeWidth={w(22)} />
+        <path d="M300 45 C320 45 320 205 340 205" stroke={RED} strokeWidth={w(14)} />
+        <path d="M300 205 L340 205" stroke={GREEN} strokeWidth={w(164)} />
+      </g>
+      {node(0, 100, t.start, 200)}
+      {node(180, 20, t.bad, 36, RED)}
+      {node(180, 180, t.other, 164, GREEN)}
+      {node(340, 20, t.contact, 22, GREEN)}
+      {node(340, 180, t.end, 178)}
+    </svg>
   );
 }
