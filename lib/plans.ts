@@ -37,7 +37,7 @@ export function yearlySavingsPercent(plan: Plan): number {
  * If you change a number, update the matching line in components/marketing/content.ts.
  *
  * Plan whose allowance applies to every account until billing exists (see the pricing note:
- * for now all accounts use Visualquery at no cost).
+ * for now all accounts use Questella at no cost).
  */
 export const CURRENT_ACCOUNT_PLAN: PlanId = "pro";
 

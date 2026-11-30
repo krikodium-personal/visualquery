@@ -51,7 +51,7 @@ export async function sendWebhook(url: string, payload: unknown) {
   if (!isSafeWebhookUrl(url)) throw new Error("La URL del webhook no es válida.");
   const response = await post(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "User-Agent": "Visualquery-Automations" },
+    headers: { "Content-Type": "application/json", "User-Agent": "Questella-Automations" },
     body: JSON.stringify(payload),
   });
   if (!response.ok) throw new Error(`El webhook respondió ${response.status}.`);
@@ -64,7 +64,7 @@ export async function sendIntegration(provider: IntegrationId, url: string, text
   const body = provider === "slack" || provider === "teams" ? { text } : provider === "discord" ? { content: text.slice(0, 1990) } : data;
   const response = await post(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "User-Agent": "Visualquery-Automations" },
+    headers: { "Content-Type": "application/json", "User-Agent": "Questella-Automations" },
     body: JSON.stringify(body),
   });
   if (!response.ok) throw new Error(`${app.label} respondió ${response.status}.`);

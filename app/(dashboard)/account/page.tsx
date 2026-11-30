@@ -32,7 +32,7 @@ export default async function AccountSummaryPage() {
           </Row>
         </div>
         <p className="text-xs text-muted-foreground">
-          Los pagos todavía no están habilitados: todas las cuentas usan Visualquery sin cargo.
+          Los pagos todavía no están habilitados: todas las cuentas usan Questella sin cargo.
         </p>
       </Section>
 

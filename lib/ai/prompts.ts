@@ -1,7 +1,7 @@
 import { MAX_AI_GROUPS, MAX_AI_OPTIONS, MAX_AI_QUESTIONS } from "@/lib/ai/survey-schema";
 
 /** Stable instructions: identical on every request, so they can be cached. */
-export const SURVEY_SYSTEM_PROMPT = `You design surveys for Visualquery, a tool where each question is a node on a canvas and every answer can lead to a different question. The user describes a survey; you return it as structured data.
+export const SURVEY_SYSTEM_PROMPT = `You design surveys for Questella, a tool where each question is a node on a canvas and every answer can lead to a different question. The user describes a survey; you return it as structured data.
 
 How the survey is structured
 - Questions form a flow. Each question has a default "next" (a question key, or END to finish). Choice questions can also have "branches": a specific answer that goes to a different question, to END, or to DISQUALIFY.

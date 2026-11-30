@@ -51,14 +51,14 @@ function Port({ x, y, color }: { x: number; y: number; color: string }) {
 }
 
 const YES_ROUTE =
-  "M280 263 C330 263 330 70 380 70 L510 70 L510 208 L640 208 C700 208 700 330 740 330";
-const NO_ROUTE = "M280 291 C330 291 330 440 430 440 L640 440 C700 440 700 330 740 330";
+  "M280 263 C330 263 330 70 380 70 L510 70 L510 208 L640 208 C700 208 700 350 740 350";
+const NO_ROUTE = "M280 291 C330 291 330 350 400 350 L740 350";
 
 export function HeroCanvas({ t }: { t: Content["canvas"] }) {
   return (
     <div className="overflow-x-auto">
       <svg
-        viewBox="0 0 960 520"
+        viewBox="0 0 960 400"
         role="img"
         aria-label={t.aria}
         className="mx-auto block h-auto min-w-[760px] w-full max-w-[1100px]"
@@ -67,10 +67,10 @@ export function HeroCanvas({ t }: { t: Content["canvas"] }) {
         <g fill="none" strokeWidth={2.5} strokeLinecap="round">
           <path d="M280 263 C330 263 330 70 380 70" stroke={GREEN} />
           <path d="M510 120 L510 150" stroke={BLUE} />
-          <path d="M640 208 C700 208 700 330 740 330" stroke={BLUE} />
-          <path d="M280 291 C330 291 330 440 430 440 L640 440 C700 440 700 330 740 330" stroke={RED} />
+          <path d="M640 208 C700 208 700 350 740 350" stroke={BLUE} />
+          <path d="M280 291 C330 291 330 350 400 350 L740 350" stroke={RED} />
         </g>
-        <text x={455} y={464} fontSize={12} className="fill-muted-foreground">
+        <text x={455} y={374} fontSize={12} className="fill-muted-foreground">
           {t.skip}
         </text>
 
@@ -160,22 +160,13 @@ export function HeroCanvas({ t }: { t: Content["canvas"] }) {
         <Port x={640} y={208} color={BLUE} />
 
         <g>
-          <rect x={740} y={300} width={190} height={60} rx={30} className="fill-card" stroke={RED} strokeWidth={2} />
-          <text x={835} y={335} textAnchor="middle" className="fill-foreground" fontSize={15} fontWeight={600}>
+          <rect x={740} y={320} width={190} height={60} rx={30} className="fill-card" stroke={RED} strokeWidth={2} />
+          <text x={835} y={355} textAnchor="middle" className="fill-foreground" fontSize={15} fontWeight={600}>
             {t.end}
           </text>
-          <Port x={740} y={330} color={BLUE} />
+          <Port x={740} y={350} color={BLUE} />
         </g>
 
-        {/* Legend */}
-        <g fontSize={12} className="fill-muted-foreground">
-          <line x1={30} x2={56} y1={500} y2={500} stroke={GREEN} strokeWidth={2.5} strokeLinecap="round" />
-          <text x={64} y={504}>{t.legend[0]}</text>
-          <line x1={250} x2={276} y1={500} y2={500} stroke={BLUE} strokeWidth={2.5} strokeLinecap="round" />
-          <text x={284} y={504}>{t.legend[1]}</text>
-          <line x1={440} x2={466} y1={500} y2={500} stroke={RED} strokeWidth={2.5} strokeLinecap="round" />
-          <text x={474} y={504}>{t.legend[2]}</text>
-        </g>
       </svg>
     </div>
   );

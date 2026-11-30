@@ -36,8 +36,11 @@ export async function MarketingNav({
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-3">
-        <Link href="/" className="text-lg font-semibold tracking-tight">
-          Visualquery
+        <Link href="/">
+          <span className="flex flex-col leading-tight">
+            <span className="text-lg font-semibold tracking-tight">Questella</span>
+            <span className="text-[10px] font-normal tracking-wide text-muted-foreground">Ask. Connect. Discover</span>
+          </span>
         </Link>
         <nav aria-label={t.mainNav} className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
           {links.map((link) => (

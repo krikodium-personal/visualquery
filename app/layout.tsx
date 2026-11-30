@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Visual Survey",
-  description: "Encuestas visuales con lógica condicional",
+  title: "Questella",
+  description: "Ask. Connect. Discover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

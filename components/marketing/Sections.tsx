@@ -392,7 +392,7 @@ export function MarketingFooter({ t }: { t: Content["footer"] }) {
   return (
     <footer className="border-t">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
-        <p>© {new Date().getFullYear()} Visualquery</p>
+        <p>© {new Date().getFullYear()} Questella</p>
         <nav aria-label={t.nav} className="flex gap-5">
           <Link href="/precios" className="hover:text-foreground">{t.plans}</Link>
           <Link href="/login" className="hover:text-foreground">{t.login}</Link>

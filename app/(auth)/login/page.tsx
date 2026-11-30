@@ -41,7 +41,7 @@ export default function LoginPage() {
       </div>
       <Card className="w-full max-w-sm">
         <CardHeader className="gap-3">
-          <p className="text-3xl font-bold tracking-tight">Visualquery</p>
+          <p className="text-3xl font-bold tracking-tight">Questella</p>
           <div className="space-y-1.5">
             <CardTitle>Iniciar sesión</CardTitle>
             <CardDescription>Entrá para armar y gestionar tus encuestas.</CardDescription>

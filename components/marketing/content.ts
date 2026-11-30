@@ -15,7 +15,7 @@ const es = {
     mainNav: "Principal",
   },
   meta: {
-    homeTitle: "Visualquery · Encuestas armadas como un mapa",
+    homeTitle: "Questella · Encuestas armadas como un mapa",
     homeDescription:
       "Crea encuestas con lógica condicional conectando preguntas como nodos en un canvas. Cada persona recorre solo el camino que le corresponde.",
   },
@@ -237,15 +237,15 @@ const es = {
       },
       {
         q: "¿Qué incluye el plan gratis?",
-        a: "3 encuestas con hasta 10 preguntas y 100 respuestas al mes, con el canvas completo. Las encuestas muestran un aviso de Visualquery.",
+        a: "3 encuestas con hasta 10 preguntas y 100 respuestas al mes, con el canvas completo. Las encuestas muestran un aviso de Questella.",
       },
     ],
   },
   finalCta: { title: "Arma tu primera encuesta como un mapa" },
   footer: { plans: "Planes", login: "Iniciar sesión", signup: "Crear cuenta", nav: "Pie de página" },
   pricing: {
-    metaTitle: "Planes y precios · Visualquery",
-    metaDescription: "Elige el plan de Visualquery que se ajusta a tu volumen de encuestas.",
+    metaTitle: "Planes y precios · Questella",
+    metaDescription: "Elige el plan de Questella que se ajusta a tu volumen de encuestas.",
     title: "Planes y precios",
     intro: "Empieza gratis y pasa a un plan de pago cuando necesites más respuestas, más enlaces o segmentación avanzada.",
     backToSurvey: "Volver a la encuesta",
@@ -261,7 +261,7 @@ const es = {
       "Integraciones y API",
       "Análisis de texto con IA",
     ],
-    note: "Los pagos todavía no están habilitados: por ahora todas las cuentas usan Visualquery sin cargo.",
+    note: "Los pagos todavía no están habilitados: por ahora todas las cuentas usan Questella sin cargo.",
     monthly: "Mensual",
     yearly: "Anual (−{pct}%)",
     popular: "Más elegido",
@@ -285,7 +285,7 @@ const es = {
           "Tipos de pregunta básicos",
           "Resumen por pregunta y respuestas individuales",
           "Exportar a CSV",
-          "Aviso «Hecho con Visualquery» en la encuesta",
+          "Aviso «Hecho con Questella» en la encuesta",
         ],
       },
       pro: {
@@ -295,7 +295,7 @@ const es = {
         features: [
           "Todos los tipos de pregunta (ranking, matrices, mejor/peor, imagen…)",
           "Diseño completo: logo, colores, tipografías, fondos y pantallas de bienvenida/cierre",
-          "Sin aviso de Visualquery",
+          "Sin aviso de Questella",
           "Final y descalificación por respuesta, con redirección",
           "Por enlace: contraseña, límite de respuestas y fecha de cierre",
           "Vista previa para redes, código QR e incrustar en tu sitio",
@@ -341,7 +341,7 @@ const en: Content = {
     mainNav: "Main",
   },
   meta: {
-    homeTitle: "Visualquery · Surveys built like a map",
+    homeTitle: "Questella · Surveys built like a map",
     homeDescription:
       "Build surveys with conditional logic by connecting questions as nodes on a canvas. Each person follows only the path that applies to them.",
   },
@@ -563,15 +563,15 @@ const en: Content = {
       },
       {
         q: "What does the free plan include?",
-        a: "3 surveys with up to 10 questions and 100 responses per month, with the full canvas. Surveys show a Visualquery notice.",
+        a: "3 surveys with up to 10 questions and 100 responses per month, with the full canvas. Surveys show a Questella notice.",
       },
     ],
   },
   finalCta: { title: "Build your first survey like a map" },
   footer: { plans: "Pricing", login: "Log in", signup: "Sign up", nav: "Footer" },
   pricing: {
-    metaTitle: "Plans and pricing · Visualquery",
-    metaDescription: "Choose the Visualquery plan that fits your survey volume.",
+    metaTitle: "Plans and pricing · Questella",
+    metaDescription: "Choose the Questella plan that fits your survey volume.",
     title: "Plans and pricing",
     intro: "Start free and move to a paid plan when you need more responses, more links or advanced segmentation.",
     backToSurvey: "Back to the survey",
@@ -587,7 +587,7 @@ const en: Content = {
       "Integrations and API",
       "AI text analysis",
     ],
-    note: "Payments are not enabled yet: for now every account uses Visualquery at no cost.",
+    note: "Payments are not enabled yet: for now every account uses Questella at no cost.",
     monthly: "Monthly",
     yearly: "Yearly (−{pct}%)",
     popular: "Most popular",
@@ -611,7 +611,7 @@ const en: Content = {
           "Basic question types",
           "Per-question summary and individual responses",
           "CSV export",
-          "“Made with Visualquery” notice on the survey",
+          "“Made with Questella” notice on the survey",
         ],
       },
       pro: {
@@ -621,7 +621,7 @@ const en: Content = {
         features: [
           "All question types (ranking, matrices, best/worst, image…)",
           "Full design: logo, colors, fonts, backgrounds and welcome/closing screens",
-          "No Visualquery notice",
+          "No Questella notice",
           "Ending and disqualification by answer, with redirect",
           "Per link: password, response limit and closing date",
           "Social preview, QR code and embedding in your site",
