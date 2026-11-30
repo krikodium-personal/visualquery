@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { auth, signOut } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { AccountMenu } from "@/components/account/AccountMenu";
 import { Button } from "@/components/ui/button";
 import type { Content } from "@/components/marketing/content";
 import { LanguageSwitcher } from "@/components/marketing/LanguageSwitcher";
 import type { Lang } from "@/lib/i18n";
 
-export function MarketingNav({
+export async function MarketingNav({
   loggedIn,
   lang,
   t,
@@ -19,6 +22,10 @@ export function MarketingNav({
   /** Optional «volver» button (e.g. back to the survey the visitor came from). */
   back?: { href: string; label: string };
 }) {
+  const session = loggedIn ? await auth() : null;
+  const user = session?.user
+    ? await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, email: true } })
+    : null;
   const base = current === "home" ? "" : "/";
   const links = [
     { href: `${base}#como-funciona`, label: t.how },
@@ -50,7 +57,19 @@ export function MarketingNav({
             <Button variant="ghost" size="sm" nativeButton={false} render={<Link href={back.href}>{back.label}</Link>} />
           ) : null}
           {loggedIn ? (
-            <Button size="sm" nativeButton={false} render={<Link href="/dashboard">{t.mySurveys}</Link>} />
+            <>
+              <Button size="sm" nativeButton={false} render={<Link href="/dashboard">{t.mySurveys}</Link>} />
+              {session?.user ? (
+                <AccountMenu
+                  name={user?.name ?? null}
+                  email={user?.email ?? session.user.email ?? ""}
+                  signOutAction={async () => {
+                    "use server";
+                    await signOut({ redirectTo: "/" });
+                  }}
+                />
+              ) : null}
+            </>
           ) : (
             <>
               <Button variant="ghost" size="sm" nativeButton={false} render={<Link href="/login">{t.login}</Link>} />
