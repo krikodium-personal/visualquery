@@ -274,6 +274,8 @@ const es = {
     choose: "Elegir plan",
     current: "Tu plan actual",
     soonShort: "Próximamente",
+    changeTo: "Cambiar a {name}",
+    changeSoon: "El cambio de plan estará disponible muy pronto: todavía no se habilitaron los pagos.",
     plans: {
       free: {
         name: "Gratis",
@@ -600,6 +602,8 @@ const en: Content = {
     choose: "Choose plan",
     current: "Your current plan",
     soonShort: "Coming soon",
+    changeTo: "Switch to {name}",
+    changeSoon: "Plan changes will be available very soon: payments are not enabled yet.",
     plans: {
       free: {
         name: "Free",

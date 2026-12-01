@@ -1,15 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { PlansButton } from "@/components/account/PlansModal";
 
-/** «Planes» header link; remembers the survey page you came from so /precios can lead back to it. */
+/** «Planes» header link: opens the plans modal. */
 export function PlansLink() {
-  const pathname = usePathname();
-  const from = pathname.startsWith("/surveys/") ? `?from=${encodeURIComponent(pathname)}` : "";
   return (
-    <Link href={`/precios${from}`} className="text-sm text-muted-foreground hover:text-foreground">
-      Planes
-    </Link>
+    <PlansButton className="text-sm text-muted-foreground hover:text-foreground">Planes</PlansButton>
   );
 }

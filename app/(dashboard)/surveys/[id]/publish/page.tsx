@@ -51,7 +51,7 @@ export default async function SurveyPublishPage({
         surveyId={survey.id}
         status={survey.status}
         questionCount={survey._count.questions}
-        origin={`${proto}://${host}`}
+        origin={`${proto}://${host.replace(/^app\./, "")}`}
         collectors={survey.collectors.map((collector) => ({
           id: collector.id,
           name: collector.name,

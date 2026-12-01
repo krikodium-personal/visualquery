@@ -8,11 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { fill, type Content } from "@/components/marketing/content";
 import { cn } from "@/lib/utils";
-import { PLANS, yearlySavingsPercent, type Plan } from "@/lib/plans";
+import { PLANS, yearlySavingsPercent, type Plan, type PlanId } from "@/lib/plans";
+import { toast } from "sonner";
 
 type PricingText = Content["pricing"];
 
-export function PricingPlans({ loggedIn = false, t }: { loggedIn?: boolean; t: PricingText }) {
+export function PricingPlans({
+  loggedIn = false,
+  currentPlan = null,
+  t,
+}: {
+  loggedIn?: boolean;
+  currentPlan?: PlanId | null;
+  t: PricingText;
+}) {
   const [yearly, setYearly] = useState(true);
   const savings = yearlySavingsPercent(PLANS.find((plan) => plan.id === "pro")!);
 
@@ -36,23 +45,35 @@ export function PricingPlans({ loggedIn = false, t }: { loggedIn?: boolean; t: P
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} yearly={yearly} loggedIn={loggedIn} t={t} />
+          <PlanCard key={plan.id} plan={plan} yearly={yearly} loggedIn={loggedIn} currentPlan={currentPlan} t={t} />
         ))}
       </div>
     </div>
   );
 }
 
-function PlanCard({ plan, yearly, loggedIn, t }: { plan: Plan; yearly: boolean; loggedIn: boolean; t: PricingText }) {
+function PlanCard({
+  plan,
+  yearly,
+  loggedIn,
+  currentPlan,
+  t,
+}: {
+  plan: Plan;
+  yearly: boolean;
+  loggedIn: boolean;
+  currentPlan: PlanId | null;
+  t: PricingText;
+}) {
   const price = yearly ? plan.yearly : plan.monthly;
   const text = t.plans[plan.id];
   const ctaLabel = plan.id === "free" ? t.startFree : plan.id === "enterprise" ? t.contact : t.choose;
   return (
-    <Card className={cn("flex flex-col", plan.highlighted && "border-foreground ring-1 ring-foreground")}>
+    <Card className={cn("flex flex-col", (plan.id === currentPlan || (!currentPlan && plan.highlighted)) && "border-foreground ring-1 ring-foreground")}>
       <CardHeader className="gap-2">
         <div className="flex items-center justify-between">
           <CardTitle className="text-lg">{text.name}</CardTitle>
-          {plan.highlighted ? <Badge>{t.popular}</Badge> : null}
+          {plan.id === currentPlan ? <Badge>{t.current}</Badge> : plan.highlighted ? <Badge variant="secondary">{t.popular}</Badge> : null}
         </div>
         <p className="min-h-10 text-sm text-muted-foreground">{text.tagline}</p>
         <p className="mt-2 flex items-baseline gap-1">
@@ -73,9 +94,15 @@ function PlanCard({ plan, yearly, loggedIn, t }: { plan: Plan; yearly: boolean; 
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-5">
         {loggedIn ? (
-          <Button variant={plan.highlighted ? "default" : "outline"} disabled>
-            {plan.id === "free" ? t.current : t.soonShort}
-          </Button>
+          plan.id === currentPlan ? (
+            <Button variant="secondary" disabled>
+              {t.current}
+            </Button>
+          ) : (
+            <Button variant={plan.highlighted ? "default" : "outline"} onClick={() => toast.info(t.changeSoon)}>
+              {fill(t.changeTo, { name: text.name })}
+            </Button>
+          )
         ) : (
           <Button
             variant={plan.highlighted ? "default" : "outline"}

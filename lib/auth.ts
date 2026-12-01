@@ -5,15 +5,27 @@ import { randomBytes } from "node:crypto";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 
+const cookieDomain = process.env.AUTH_COOKIE_DOMAIN;
+function cookieOptions(httpOnly: boolean) {
+  return {
+    httpOnly,
+    sameSite: "lax" as const,
+    path: "/",
+    secure: Boolean(cookieDomain),
+    ...(cookieDomain ? { domain: cookieDomain } : {}),
+  };
+}
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   session: { strategy: "jwt" },
   pages: { signIn: "/login" },
   // Distinct cookie names so a concurrent Iconic (or other) NextAuth app on
   // localhost:3000 does not overwrite Survey's session (cookies ignore port).
+  // In production the session cookie is shared by questella.net and app.questella.net.
   cookies: {
-    sessionToken: { name: "survey-builder.session-token" },
-    callbackUrl: { name: "survey-builder.callback-url" },
-    csrfToken: { name: "survey-builder.csrf-token" },
+    sessionToken: { name: "survey-builder.session-token", options: cookieOptions(true) },
+    callbackUrl: { name: "survey-builder.callback-url", options: cookieOptions(false) },
+    csrfToken: { name: "survey-builder.csrf-token", options: cookieOptions(true) },
   },
   providers: [
     // Google sign-in only exist when their credentials are configured (AUTH_GOOGLE_ID/SECRET).

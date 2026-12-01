@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { createContext, useContext } from "react";
 import { Lock } from "lucide-react";
+import { PlansButton } from "@/components/account/PlansModal";
 import {
   FEATURE_LABELS,
   PLAN_NAMES,
@@ -34,14 +34,12 @@ export function availableIn(feature: FeatureId): string {
 /** Candado chico para poner junto a un control bloqueado. */
 export function LockChip({ feature }: { feature: FeatureId }) {
   return (
-    <Link
-      href="/precios"
+    <PlansButton
       className="inline-flex items-center gap-1 rounded-full border bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
-      title={`${FEATURE_LABELS[feature]}: ${availableIn(feature).toLowerCase()}`}
     >
       <Lock className="size-3" aria-hidden />
       {PLAN_NAMES[minPlanFor(feature)]}
-    </Link>
+    </PlansButton>
   );
 }
 
@@ -54,9 +52,7 @@ export function LockNotice({ feature, children }: { feature: FeatureId; children
         <span className="font-medium text-foreground">{FEATURE_LABELS[feature]}.</span>{" "}
         {children ?? `${availableIn(feature)}.`}
       </p>
-      <Link href="/precios" className="shrink-0 text-sm font-medium underline underline-offset-4">
-        Ver planes
-      </Link>
+      <PlansButton className="shrink-0 text-sm font-medium underline underline-offset-4">Ver planes</PlansButton>
     </div>
   );
 }

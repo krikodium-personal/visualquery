@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PlansButton } from "@/components/account/PlansModal";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -27,9 +27,7 @@ export default async function AccountSummaryPage() {
         <div className="grid gap-5 sm:grid-cols-2">
           <Row label="Plan">
             {PLAN_NAMES[plan]}{" "}
-            <Link href="/precios" className="ml-2 text-primary underline-offset-4 hover:underline">
-              Ver planes
-            </Link>
+            <PlansButton className="ml-2 text-primary underline-offset-4 hover:underline">Ver planes</PlansButton>
           </Row>
           <Row label="Respuestas este mes">
             {fmt(usedResponses)}

@@ -10,11 +10,13 @@
   },
   "routes": [
     { "pattern": "questella.net", "custom_domain": true },
-    { "pattern": "www.questella.net", "custom_domain": true }
+    { "pattern": "www.questella.net", "custom_domain": true },
+    { "pattern": "app.questella.net", "custom_domain": true }
   ],
   "vars": {
-    "AUTH_URL": "https://questella.net",
-    "NEXTAUTH_URL": "https://questella.net",
+    "AUTH_URL": "https://app.questella.net",
+    "NEXTAUTH_URL": "https://app.questella.net",
+    "AUTH_COOKIE_DOMAIN": ".questella.net",
     "AUTH_TRUST_HOST": "true"
   },
   "triggers": { "crons": ["*/5 * * * *"] },

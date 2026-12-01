@@ -7,6 +7,10 @@ import { AccountMenu } from "@/components/account/AccountMenu";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { DashboardHeaderActions } from "@/components/theme/DashboardHeader";
 import { PlanProvider } from "@/components/account/PlanProvider";
+import { PlansButton, PlansModalProvider } from "@/components/account/PlansModal";
+import { MainNav } from "@/components/layout/MainNav";
+import { getContent } from "@/components/marketing/content";
+import { getLang } from "@/lib/i18n";
 import { FEATURE_LABELS, isPlanId, planHas, type PlanId } from "@/lib/plans";
 import { Bell, Lock } from "lucide-react";
 
@@ -22,46 +26,49 @@ export default async function DashboardLayout({ children }: { children: React.Re
   });
 
   const plan: PlanId = user && isPlanId(user.plan) ? user.plan : "free";
+  const pricing = getContent(await getLang()).pricing;
 
   return (
+    <PlanProvider plan={plan}>
+    <PlansModalProvider t={pricing}>
     <div className="flex h-dvh flex-col bg-background text-foreground">
       <header className="shrink-0 border-b bg-background">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-6 py-4">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-6 py-4">
           <Link href="/dashboard">
           <span className="flex flex-col leading-tight">
             <span className="text-base font-semibold tracking-tight">Questella</span>
             <span className="text-[10px] font-normal tracking-wide text-muted-foreground">Ask. Connect. Discover</span>
           </span>
           </Link>
+          <MainNav />
           <DashboardHeaderActions>
             <PlansLink />
             {planHas(plan, "notifications") ? (
               <NotificationCenter />
             ) : (
-              <Link
-                href="/precios"
-                aria-label={`${FEATURE_LABELS.notifications}: disponible en Pro`}
-                title={`${FEATURE_LABELS.notifications}: disponible en Pro`}
+              <PlansButton
                 className="relative flex size-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
               >
-                <Bell className="size-4" />
+                <Bell className="size-4" aria-label={`${FEATURE_LABELS.notifications}: disponible en Pro`} />
                 <Lock className="absolute right-0.5 bottom-0.5 size-2.5" />
-              </Link>
+              </PlansButton>
             )}
             <AccountMenu
               name={user?.name ?? null}
               email={user?.email ?? session.user.email ?? ""}
               signOutAction={async () => {
                 "use server";
-                await signOut({ redirectTo: "/" });
+                await signOut({ redirectTo: "/login" });
               }}
             />
           </DashboardHeaderActions>
         </div>
       </header>
       <main className="min-h-0 flex-1 overflow-y-auto bg-background">
-        <PlanProvider plan={plan}>{children}</PlanProvider>
+        {children}
       </main>
     </div>
+    </PlansModalProvider>
+    </PlanProvider>
   );
 }

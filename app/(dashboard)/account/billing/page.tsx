@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PlansButton } from "@/components/account/PlansModal";
 import { Section, Row } from "@/components/account/Section";
 
 export default function AccountBillingPage() {
@@ -14,9 +14,7 @@ export default function AccountBillingPage() {
           <Row label="Plan">Gratis</Row>
           <Row label="Facturación">Sin cargo</Row>
         </div>
-        <Link href="/precios" className="text-sm text-primary underline-offset-4 hover:underline">
-          Ver planes y precios
-        </Link>
+        <PlansButton className="text-sm text-primary underline-offset-4 hover:underline">Ver planes y precios</PlansButton>
       </Section>
     </div>
   );

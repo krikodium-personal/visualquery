@@ -39,7 +39,7 @@ export function SurveyRowActions({
   const [isPending, startTransition] = useTransition();
 
   function copyShareLink() {
-    const url = `${window.location.origin}/s/${slug}`;
+    const url = `${window.location.origin.replace("//app.", "//")}/s/${slug}`;
     void navigator.clipboard.writeText(url);
     toast.success("Link de la encuesta copiado");
   }

@@ -31,7 +31,7 @@ export default async function CollectorPage({
         surveyId={id}
         surveyTitle={collector.survey.title}
         surveyOpen={collector.survey.status === "published"}
-        origin={`${proto}://${host}`}
+        origin={`${proto}://${host.replace(/^app\./, "")}`}
         collector={{
           id: collector.id,
           name: collector.name,
