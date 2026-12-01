@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { login } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
+import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BuilderThemeSwitch } from "@/components/theme/BuilderThemeSwitch";
@@ -48,6 +49,7 @@ export default function LoginPage() {
           </div>
         </CardHeader>
         <CardContent>
+          <OAuthButtons verb="Continuar" />
           <form action={formAction} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="email">Email</Label>

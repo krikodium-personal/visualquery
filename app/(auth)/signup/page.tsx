@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { signup } from "@/actions/auth";
 import { Button } from "@/components/ui/button";
+import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BuilderThemeSwitch } from "@/components/theme/BuilderThemeSwitch";
@@ -29,6 +30,7 @@ export default function SignupPage() {
           <CardDescription>Empezá a armar encuestas visuales.</CardDescription>
         </CardHeader>
         <CardContent>
+          <OAuthButtons verb="Registrarme" />
           <form action={formAction} className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
               <Label htmlFor="name">Nombre</Label>

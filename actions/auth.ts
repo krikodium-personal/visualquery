@@ -55,3 +55,11 @@ export async function login(_prevState: ActionState, formData: FormData): Promis
     throw err;
   }
 }
+
+/** Starts Google sign-in. Returns an error only when it is not configured here. */
+export async function oauthSignIn(): Promise<ActionState> {
+  if (!process.env.AUTH_GOOGLE_ID || !process.env.AUTH_GOOGLE_SECRET) {
+    return { error: "El acceso con Google todavía no está disponible." };
+  }
+  await signIn("google", { redirectTo: "/dashboard" });
+}
