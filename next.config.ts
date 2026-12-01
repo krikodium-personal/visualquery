@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-const MAIN_HOST = "(www\\.)?questella\\.net";
-const APP_HOST = "app\\.questella\\.net";
+const MAIN_HOST = "^(www\\.)?questella\\.net$";
+const APP_HOST = "^app\\.questella\\.net$";
 const APP_SECTIONS = "dashboard|login|signup|account|surveys|automations|contacts|library|integrations|changelog";
 
 const nextConfig: NextConfig = {
