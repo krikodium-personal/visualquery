@@ -62,6 +62,10 @@ export async function saveAnalysisViews(surveyId: string, views: AnalysisView[])
   const session = await auth();
   if (!session?.user) throw new Error("No autenticado");
 
+  const { featureError } = await import("@/lib/entitlements");
+  const locked = await featureError(session.user.id, "analysisTools");
+  if (locked) throw new Error(locked);
+
   const parsed = z.array(analysisViewSchema).max(40).parse(views);
 
   const survey = await prisma.survey.findFirst({

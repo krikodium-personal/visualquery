@@ -8,6 +8,7 @@ import { after } from "next/server";
 import { notifyResponseCompleted } from "@/lib/notifications";
 import { fireResponseEvent } from "@/lib/automations/engine";
 import { collectorClosedReason } from "@/lib/collectors";
+import { getUserLimits, responsesThisMonth } from "@/lib/entitlements";
 import {
   countAnsweredMatrixRows,
   parseOptions,
@@ -25,7 +26,7 @@ async function assertCollectorAcceptingResponses(collectorId: string) {
       status: true,
       cutoffAt: true,
       responseLimit: true,
-      survey: { select: { status: true, customVariables: true } },
+      survey: { select: { status: true, customVariables: true, ownerId: true } },
       _count: { select: { responses: true } },
     },
   });
@@ -33,6 +34,12 @@ async function assertCollectorAcceptingResponses(collectorId: string) {
 
   const closedReason = collectorClosedReason(collector, collector._count.responses);
   if (closedReason) throw new Error(closedReason);
+
+  // Cupo mensual de respuestas del plan de quien creó la encuesta.
+  const { limits } = await getUserLimits(collector.survey.ownerId);
+  if (limits.responsesPerMonth !== null && (await responsesThisMonth(collector.survey.ownerId)) >= limits.responsesPerMonth) {
+    throw new Error("Esta encuesta no puede recibir más respuestas por ahora.");
+  }
   return collector;
 }
 

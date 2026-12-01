@@ -34,10 +34,10 @@ export default async function Home() {
       <MarketingNav loggedIn={loggedIn} lang={lang} t={t.nav} />
       <main className="flex-1">
         <section className="mx-auto w-full max-w-6xl px-6 pt-20 pb-14 md:pt-28">
-          <h1 className="max-w-4xl text-5xl font-semibold tracking-[-0.04em] text-balance md:text-7xl md:leading-[1.02]">
+          <h1 className="text-5xl font-semibold tracking-[-0.04em] text-balance md:text-7xl md:leading-[1.02]">
             {t.hero.title}
           </h1>
-          <p className="mt-6 max-w-2xl text-lg text-muted-foreground md:text-xl">{t.hero.sub}</p>
+          <p className="mt-6 text-lg text-muted-foreground md:text-xl">{t.hero.sub}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button
               size="lg"

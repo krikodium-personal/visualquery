@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { prisma } from "@/lib/prisma";
-import { CURRENT_ACCOUNT_PLAN, aiCredits, aiMonthlyLimit } from "@/lib/plans";
+import { aiCredits, aiMonthlyLimit } from "@/lib/plans";
+import { getUserPlan } from "@/lib/entitlements";
 import { DEFAULT_AI_MODEL } from "@/lib/ai/generate-survey";
 import { escapeHtml } from "@/lib/automations/template";
 import { INTEGRATIONS, isSafeWebhookUrl, type AiGoal, type IntegrationId } from "@/lib/automations/types";
@@ -72,7 +73,7 @@ export async function sendIntegration(provider: IntegrationId, url: string, text
 
 /** Credits left this month (UTC), counting survey generations and automation AI steps. */
 export async function aiCreditsRemaining(userId: string): Promise<number | null> {
-  const limit = aiMonthlyLimit(CURRENT_ACCOUNT_PLAN);
+  const limit = aiMonthlyLimit(await getUserPlan(userId));
   if (limit === null) return null;
   const now = new Date();
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));

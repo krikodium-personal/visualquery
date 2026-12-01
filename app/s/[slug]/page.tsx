@@ -19,6 +19,8 @@ import {
   parseThemePreset,
   surveyOptionsOf,
 } from "@/lib/survey-design";
+import { getUserPlan } from "@/lib/entitlements";
+import { planHas } from "@/lib/plans";
 import { SurveyRunner } from "@/components/survey-runtime/SurveyRunner";
 import { SurveyPasswordGate } from "@/components/surveys/SurveyPasswordGate";
 
@@ -139,6 +141,7 @@ export default async function PublicSurveyPage({
   }));
 
   const rootQuestion = findRootQuestion(survey.questions, survey.edges);
+  const showBranding = !planHas(await getUserPlan(survey.ownerId), "noBranding");
 
   return (
     <SurveyPasswordGate
@@ -186,6 +189,14 @@ export default async function PublicSurveyPage({
             thankYouImageMode: parseThankYouImageMode(survey.thankYouImageMode),
           }}
         />
+        {showBranding ? (
+          <p className="py-3 text-center text-xs text-muted-foreground">
+            Hecho con{" "}
+            <a href="https://questella.net" target="_blank" rel="noopener" className="font-medium underline underline-offset-2">
+              Questella
+            </a>
+          </p>
+        ) : null}
       </div>
     </SurveyPasswordGate>
   );

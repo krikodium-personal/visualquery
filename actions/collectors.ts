@@ -11,6 +11,18 @@ import {
   type CollectorOptionsInput,
 } from "@/lib/share-options";
 import { slugify } from "@/lib/slug";
+import { featureError, getUserLimits } from "@/lib/entitlements";
+import { PLAN_NAMES } from "@/lib/plans";
+
+/** Mensaje si la encuesta ya tiene todos los enlaces que permite el plan, o null. */
+async function collectorLimitError(ownerId: string, surveyId: string): Promise<string | null> {
+  const { plan, limits } = await getUserLimits(ownerId);
+  if (limits.collectorsPerSurvey === null) return null;
+  const count = await prisma.collector.count({ where: { surveyId } });
+  return count >= limits.collectorsPerSurvey
+    ? `El plan ${PLAN_NAMES[plan]} permite ${limits.collectorsPerSurvey} ${limits.collectorsPerSurvey === 1 ? "enlace" : "enlaces"} por encuesta.${plan === "free" ? " Pasa a Pro para tener hasta 5." : " Pasa a Business para tener enlaces ilimitados."}`
+    : null;
+}
 
 async function requireUserId(): Promise<string> {
   const session = await auth();
@@ -42,6 +54,8 @@ export async function createCollector(surveyId: string, name: string): Promise<A
     select: { title: true },
   });
   if (!survey) return { error: "Encuesta no encontrada" };
+  const limitError = await collectorLimitError(ownerId, surveyId);
+  if (limitError) return { error: limitError };
 
   const collector = await prisma.collector.create({
     data: { surveyId, name: parsedName.data, slug: slugify(survey.title) },
@@ -77,6 +91,8 @@ export async function setCollectorOpen(collectorId: string, open: boolean): Prom
 export async function duplicateCollector(collectorId: string): Promise<ActionResult> {
   const collector = await ownCollector(collectorId);
   if (!collector) return { error: "Recopilador no encontrado" };
+  const limitError = await collectorLimitError(await requireUserId(), collector.surveyId);
+  if (limitError) return { error: limitError };
 
   const copy = await prisma.collector.create({
     data: {
@@ -139,6 +155,22 @@ export async function updateCollectorOptions(
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const collector = await ownCollector(collectorId);
   if (!collector) return { error: "Recopilador no encontrado" };
+
+  // Solo se bloquea lo que se activa o cambia; quitar una opción siempre se puede.
+  const ownerId = await requireUserId();
+  const data = parsed.data;
+  const touchesAccess =
+    (data.accessPassword && data.accessPassword !== collector.accessPassword) ||
+    (data.responseLimit !== null && data.responseLimit !== collector.responseLimit) ||
+    (data.cutoffAt !== null && new Date(data.cutoffAt).getTime() !== collector.cutoffAt?.getTime());
+  const touchesEndings =
+    (data.endRedirectUrl && data.endRedirectUrl !== collector.endRedirectUrl) ||
+    (data.disqualifyMessage && data.disqualifyMessage !== collector.disqualifyMessage) ||
+    (data.disqualifyRedirectUrl && data.disqualifyRedirectUrl !== collector.disqualifyRedirectUrl);
+  const accessLocked = touchesAccess ? await featureError(ownerId, "collectorOptions") : null;
+  if (accessLocked) return { error: accessLocked };
+  const endingsLocked = touchesEndings ? await featureError(ownerId, "answerEndings") : null;
+  if (endingsLocked) return { error: endingsLocked };
 
   await prisma.collector.update({
     where: { id: collectorId },

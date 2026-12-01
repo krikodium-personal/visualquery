@@ -5,6 +5,14 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { QUESTION_TYPE_VALUES } from "@/lib/question-types";
+import { featureLockedMessage, getUserLimits } from "@/lib/entitlements";
+import { ADVANCED_QUESTION_TYPES, PLAN_NAMES, minPlanFor, type FeatureId } from "@/lib/plans";
+
+const ADVANCED_TYPES: readonly string[] = ADVANCED_QUESTION_TYPES;
+
+function hasQuota(options: unknown): boolean {
+  return Array.isArray(options) && options.some((o) => o && typeof o === "object" && (o as { quota?: unknown }).quota != null);
+}
 
 async function requireSurveyOwnership(surveyId: string) {
   const session = await auth();
@@ -143,15 +151,33 @@ export async function applyCanvasChanges(
   surveyId: string,
   payload: z.infer<typeof applyPayloadSchema>,
 ): Promise<{ questionIdMap: Record<string, string> }> {
-  await requireSurveyOwnership(surveyId);
+  const survey = await requireSurveyOwnership(surveyId);
   const { questions, edges } = applyPayloadSchema.parse(payload);
 
   const existing = await prisma.question.findMany({
     where: { surveyId },
-    select: { id: true },
+    select: { id: true, type: true, scoringEnabled: true, options: true },
   });
   const existingIds = new Set(existing.map((q) => q.id));
   const incomingIds = new Set(questions.map((q) => q.id));
+
+  // Límites del plan: solo se bloquea lo que se agrega; quitar cosas siempre se puede.
+  const { plan, limits } = await getUserLimits(survey.ownerId);
+  const before = new Map(existing.map((q) => [q.id, q]));
+  if (limits.questionsPerSurvey !== null && questions.length > limits.questionsPerSurvey && questions.length > existing.length) {
+    throw new Error(
+      `El plan ${PLAN_NAMES[plan]} permite hasta ${limits.questionsPerSurvey} preguntas por encuesta. Pasa a ${PLAN_NAMES[minPlanFor("advancedQuestions")]} para tener más.`,
+    );
+  }
+  const locked = (feature: FeatureId) => {
+    throw new Error(featureLockedMessage(feature));
+  };
+  for (const q of questions) {
+    const old = before.get(q.id);
+    if (!limits.features.advancedQuestions && ADVANCED_TYPES.includes(q.type) && old?.type !== q.type) locked("advancedQuestions");
+    if (!limits.features.testMode && q.scoringEnabled && !old?.scoringEnabled) locked("testMode");
+    if (!limits.features.optionQuotas && hasQuota(q.options) && !hasQuota(old?.options)) locked("optionQuotas");
+  }
 
   const toDelete = [...existingIds].filter((id) => !incomingIds.has(id));
   const toCreate = questions.filter((q) => !existingIds.has(q.id));

@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@prisma/client";
 import type { ActionResult } from "@/lib/action-result";
+import { featureError } from "@/lib/entitlements";
 import {
   activationProblems,
   nextScheduledRun,
@@ -41,6 +42,8 @@ const DEFAULT_NAMES: Record<Trigger["type"], string> = {
 export async function createAutomation(type: Trigger["type"]): Promise<ActionResult> {
   const userId = await requireUserId();
   if (!userId) return { error: "No autenticado" };
+  const locked = await featureError(userId, "automations");
+  if (locked) return { error: locked };
   if (!(type in DEFAULT_TRIGGERS)) return { error: "Disparador no válido" };
   const stamp = new Intl.DateTimeFormat("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date());
   const automation = await prisma.automation.create({
@@ -112,6 +115,8 @@ export async function setAutomationStatus(id: string, status: "active" | "stoppe
     refresh(id);
     return {};
   }
+  const locked = await featureError(userId, "automations");
+  if (locked) return { error: locked };
   const trigger = triggerSchema.safeParse(row.trigger);
   const steps = stepsSchema.safeParse(row.steps);
   if (!trigger.success || !steps.success) return { error: "Revisa los datos de la automatización" };

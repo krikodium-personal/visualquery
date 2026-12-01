@@ -36,10 +36,132 @@ export function yearlySavingsPercent(plan: Plan): number {
  * Allowances: 50 -> ~US$0.20, 700 -> ~US$2.80 (~23% of Pro), 2200 -> ~US$8.80 (~27% of Business).
  * If you change a number, update the matching line in components/marketing/content.ts.
  *
- * Plan whose allowance applies to every account until billing exists (see the pricing note:
- * for now all accounts use Questella at no cost).
+ * Cada cuenta guarda su plan (User.plan). Sin cobros todavía: se cambia a mano en la base.
  */
-export const CURRENT_ACCOUNT_PLAN: PlanId = "pro";
+
+/** Funciones que dependen del plan. El texto de cada una vive en FEATURE_LABELS. */
+export type FeatureId =
+  | "advancedQuestions"
+  | "fullDesign"
+  | "noBranding"
+  | "answerEndings"
+  | "collectorOptions"
+  | "sharing"
+  | "notifications"
+  | "analysisTools"
+  | "deleteResponses"
+  | "automations"
+  | "optionQuotas"
+  | "customVariables"
+  | "advancedFilters"
+  | "responseFlow"
+  | "testMode";
+
+export type PlanLimits = {
+  /** null = sin límite. */
+  surveys: number | null;
+  questionsPerSurvey: number | null;
+  responsesPerMonth: number | null;
+  collectorsPerSurvey: number | null;
+  features: Record<FeatureId, boolean>;
+};
+
+const PRO_FEATURES: FeatureId[] = [
+  "advancedQuestions",
+  "fullDesign",
+  "noBranding",
+  "answerEndings",
+  "collectorOptions",
+  "sharing",
+  "notifications",
+  "analysisTools",
+  "deleteResponses",
+  "automations",
+];
+const BUSINESS_FEATURES: FeatureId[] = [
+  ...PRO_FEATURES,
+  "optionQuotas",
+  "customVariables",
+  "advancedFilters",
+  "responseFlow",
+  "testMode",
+];
+
+function featureSet(enabled: FeatureId[]): Record<FeatureId, boolean> {
+  const all = [...BUSINESS_FEATURES];
+  return Object.fromEntries(all.map((id) => [id, enabled.includes(id)])) as Record<FeatureId, boolean>;
+}
+
+/** Si cambias un número, actualiza también el texto del plan en components/marketing/content.ts. */
+export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
+  free: { surveys: 3, questionsPerSurvey: 10, responsesPerMonth: 100, collectorsPerSurvey: 1, features: featureSet([]) },
+  pro: {
+    surveys: null,
+    questionsPerSurvey: null,
+    responsesPerMonth: 2000,
+    collectorsPerSurvey: 5,
+    features: featureSet(PRO_FEATURES),
+  },
+  business: {
+    surveys: null,
+    questionsPerSurvey: null,
+    responsesPerMonth: 20000,
+    collectorsPerSurvey: null,
+    features: featureSet(BUSINESS_FEATURES),
+  },
+  enterprise: {
+    surveys: null,
+    questionsPerSurvey: null,
+    responsesPerMonth: null,
+    collectorsPerSurvey: null,
+    features: featureSet(BUSINESS_FEATURES),
+  },
+};
+
+export function isPlanId(value: unknown): value is PlanId {
+  return value === "free" || value === "pro" || value === "business" || value === "enterprise";
+}
+
+export function limitsOf(planId: PlanId): PlanLimits {
+  return PLAN_LIMITS[planId];
+}
+
+export function planHas(planId: PlanId, feature: FeatureId): boolean {
+  return PLAN_LIMITS[planId].features[feature];
+}
+
+/** Plan más barato que incluye la función. */
+export function minPlanFor(feature: FeatureId): PlanId {
+  return (["free", "pro", "business", "enterprise"] as const).find((id) => PLAN_LIMITS[id].features[feature]) ?? "enterprise";
+}
+
+export const PLAN_NAMES: Record<PlanId, string> = {
+  free: "Gratis",
+  pro: "Pro",
+  business: "Business",
+  enterprise: "Enterprise",
+};
+
+export const FEATURE_LABELS: Record<FeatureId, string> = {
+  advancedQuestions: "Tipos de pregunta avanzados",
+  fullDesign: "Diseño completo y pantallas de bienvenida y cierre",
+  noBranding: "Encuestas sin el aviso de Questella",
+  answerEndings: "Final y descalificación por respuesta",
+  collectorOptions: "Contraseña, límite y fecha de cierre por enlace",
+  sharing: "Vista previa para redes, código QR e incrustar",
+  notifications: "Centro de notificaciones",
+  analysisTools: "Filtros, comparar y vistas guardadas",
+  deleteResponses: "Borrar respuestas",
+  automations: "Automatizaciones",
+  optionQuotas: "Cupos por opción",
+  customVariables: "Variables personalizadas del enlace",
+  advancedFilters: "Filtros por variable y por tiempo de respuesta",
+  responseFlow: "Flujo de respuestas",
+  testMode: "Modo test con puntaje",
+};
+
+/** Tipos de pregunta que requieren el plan Pro. */
+export const ADVANCED_QUESTION_TYPES = ["ranking", "dropdown_matrix", "rating_matrix", "best_worst", "image_choice"] as const;
 
 export function aiMonthlyLimit(planId: PlanId): number | null {
   return PLANS.find((plan) => plan.id === planId)?.aiMonthly ?? null;

@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { LockChip, usePlan } from "@/components/account/PlanProvider";
 import { deleteResponses } from "@/actions/response-admin";
 import {
   Dialog,
@@ -36,6 +37,7 @@ export function IndividualResponses({
   customVariables?: { name: string; label: string }[];
   collectorNames?: Map<string, string>;
 }) {
+  const { has } = usePlan();
   const ordered = useMemo(
     () =>
       [...responses].sort(
@@ -109,13 +111,19 @@ export function IndividualResponses({
           >
             <ChevronRight className="size-4" />
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setConfirmOpen("one")}>
-            <Trash2 className="size-4" />
-            Eliminar
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => setConfirmOpen("all")}>
-            Eliminar todas
-          </Button>
+          {has("deleteResponses") ? (
+            <>
+              <Button size="sm" variant="outline" onClick={() => setConfirmOpen("one")}>
+                <Trash2 className="size-4" />
+                Eliminar
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setConfirmOpen("all")}>
+                Eliminar todas
+              </Button>
+            </>
+          ) : (
+            <LockChip feature="deleteResponses" />
+          )}
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

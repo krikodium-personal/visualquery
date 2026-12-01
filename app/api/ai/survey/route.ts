@@ -2,7 +2,8 @@ import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { CURRENT_ACCOUNT_PLAN, aiCredits, aiMonthlyLimit } from "@/lib/plans";
+import { aiCredits, aiMonthlyLimit } from "@/lib/plans";
+import { getUserPlan } from "@/lib/entitlements";
 import { createDraftSurvey } from "@/lib/ai/create-survey";
 import {
   AiInvalidError,
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
 
   // Monthly allowance in AI credits (token usage, output weighted 5x): cost follows tokens.
   let questionCount = parsed.data.questionCount;
-  const monthlyLimit = aiMonthlyLimit(CURRENT_ACCOUNT_PLAN);
+  const monthlyLimit = aiMonthlyLimit(await getUserPlan(userId));
   if (monthlyLimit !== null) {
     const now = new Date();
     const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));

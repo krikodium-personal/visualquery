@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Ban, Check, MoreHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePlan } from "@/components/account/PlanProvider";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
@@ -49,6 +50,7 @@ export function AnalysisRulesPanel({
   value: AnalysisRulesState;
   onChange: (next: AnalysisRulesState) => void;
 }) {
+  const { has } = usePlan();
   const [mode, setMode] = useState<Mode>("list");
   const [filterKind, setFilterKind] = useState<FilterDraftKind>("question_answer");
   const [qaQuestionId, setQaQuestionId] = useState("");
@@ -265,9 +267,13 @@ export function AnalysisRulesPanel({
                 <option value="completeness">Completitud</option>
                 <option value="period">Periodo</option>
                 {customVariables.length > 0 ? (
-                  <option value="variable">Variable personalizada</option>
+                  <option value="variable" disabled={!has("advancedFilters")}>
+                    Variable personalizada{!has("advancedFilters") ? " (Business)" : ""}
+                  </option>
                 ) : null}
-                <option value="duration">Tiempo de respuesta</option>
+                <option value="duration" disabled={!has("advancedFilters")}>
+                  Tiempo de respuesta{!has("advancedFilters") ? " (Business)" : ""}
+                </option>
               </select>
             </div>
 

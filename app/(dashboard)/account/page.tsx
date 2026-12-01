@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { PLAN_NAMES, isPlanId, limitsOf } from "@/lib/plans";
+import { responsesThisMonth } from "@/lib/entitlements";
 import { Badge } from "@/components/ui/badge";
 import { Row, Section } from "@/components/account/Section";
 import { DeleteAccount, EmailForm, NameForm, PasswordForm } from "@/components/account/AccountForms";
@@ -11,22 +13,32 @@ export default async function AccountSummaryPage() {
   if (!session?.user) redirect("/login");
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { name: true, email: true, createdAt: true, _count: { select: { surveys: true } } },
+    select: { name: true, email: true, plan: true, createdAt: true, _count: { select: { surveys: true } } },
   });
   if (!user) redirect("/login");
+  const plan = isPlanId(user.plan) ? user.plan : "free";
+  const limits = limitsOf(plan);
+  const usedResponses = await responsesThisMonth(session.user.id);
+  const fmt = (n: number) => n.toLocaleString("es-AR");
 
   return (
     <div className="flex flex-col gap-8">
       <Section title="Detalles de la cuenta">
         <div className="grid gap-5 sm:grid-cols-2">
           <Row label="Plan">
-            Gratis{" "}
+            {PLAN_NAMES[plan]}{" "}
             <Link href="/precios" className="ml-2 text-primary underline-offset-4 hover:underline">
               Ver planes
             </Link>
           </Row>
-          <Row label="Límite de respuestas">Sin límite por ahora</Row>
-          <Row label="Encuestas">{user._count.surveys}</Row>
+          <Row label="Respuestas este mes">
+            {fmt(usedResponses)}
+            {limits.responsesPerMonth !== null ? ` de ${fmt(limits.responsesPerMonth)}` : " (sin límite)"}
+          </Row>
+          <Row label="Encuestas">
+            {user._count.surveys}
+            {limits.surveys !== null ? ` de ${limits.surveys}` : ""}
+          </Row>
           <Row label="Miembro desde">
             {user.createdAt.toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" })}
           </Row>

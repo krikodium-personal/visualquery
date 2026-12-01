@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { LockNotice, usePlan } from "@/components/account/PlanProvider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -90,6 +91,7 @@ export function DesignForm({
   edges: FlowEdge[];
   rootQuestionId: string | null;
 }) {
+  const { has } = usePlan();
   const [values, setValues] = useState<FormState>(initial);
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   const [previewScreen, setPreviewScreen] = useState<PreviewScreen>("cover");
@@ -151,6 +153,7 @@ export function DesignForm({
   return (
     <div className="flex flex-col gap-4">
       <SurveyFontCatalogLoader />
+      {!has("fullDesign") ? <LockNotice feature="fullDesign">Con el plan Gratis puedes cambiar el título, la descripción, la barra de progreso y el modo de avance.</LockNotice> : null}
       {/* On a phone there's no room for both, so they become tabs. */}
       <div className="flex gap-1 rounded-lg border p-1 lg:hidden">
         {(
@@ -206,7 +209,7 @@ export function DesignForm({
             </CardContent>
           </Card>
 
-          <Card>
+          <Card inert={!has("fullDesign") || undefined} className={!has("fullDesign") ? "opacity-60" : undefined}>
             <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="text-base">Carátula</CardTitle>
               <Switch
@@ -332,7 +335,7 @@ export function DesignForm({
             </CardContent>
           </Card>
 
-          <Card>
+          <Card inert={!has("fullDesign") || undefined} className={!has("fullDesign") ? "opacity-60" : undefined}>
             <CardHeader>
               <CardTitle className="text-base">Marca</CardTitle>
             </CardHeader>
@@ -403,7 +406,7 @@ export function DesignForm({
             </CardContent>
           </Card>
 
-          <Card>
+          <Card inert={!has("fullDesign") || undefined} className={!has("fullDesign") ? "opacity-60" : undefined}>
             <CardHeader>
               <CardTitle className="text-base">Apariencia</CardTitle>
             </CardHeader>
@@ -622,7 +625,7 @@ export function DesignForm({
             </CardContent>
           </Card>
 
-          <Card>
+          <Card inert={!has("fullDesign") || undefined} className={!has("fullDesign") ? "opacity-60" : undefined}>
             <CardHeader>
               <CardTitle className="text-base">Pantalla final</CardTitle>
             </CardHeader>

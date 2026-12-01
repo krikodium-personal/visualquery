@@ -1,5 +1,6 @@
 "use client";
 
+import { LockNotice, usePlan } from "@/components/account/PlanProvider";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,6 +29,7 @@ const TRIGGER_ICONS = { response: Send, limit_reached: Gauge, contact_added: Use
 
 export function AutomationsList({ items }: { items: AutomationItem[] }) {
   const router = useRouter();
+  const { has } = usePlan();
   const [filter, setFilter] = useState<"all" | Trigger["type"]>("all");
   const [creating, setCreating] = useState(false);
   const [toDelete, setToDelete] = useState<AutomationItem | null>(null);
@@ -53,6 +55,7 @@ export function AutomationsList({ items }: { items: AutomationItem[] }) {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-8">
+      {!has("automations") ? <LockNotice feature="automations">Disponible en Pro. Con el plan Gratis puedes ver esta sección, pero no crear ni activar automatizaciones.</LockNotice> : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Automatizaciones</h1>

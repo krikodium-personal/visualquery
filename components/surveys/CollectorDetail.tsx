@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
+import { LockNotice, usePlan } from "@/components/account/PlanProvider";
 import { toast } from "sonner";
 import { ArrowLeft, Copy, Download, ExternalLink, Pencil } from "lucide-react";
 import {
@@ -56,6 +57,7 @@ export function CollectorDetail({
   collector: CollectorDetailValues;
 }) {
   const router = useRouter();
+  const { has } = usePlan();
   const [isPending, startTransition] = useTransition();
   const { slug } = collector;
   const publicUrl = `${origin}/s/${slug}`;
@@ -281,7 +283,7 @@ export function CollectorDetail({
               ))}
             </div>
           </div>
-          <div className="flex flex-col items-start gap-2">
+          <div className={has("sharing") ? "flex flex-col items-start gap-2" : "pointer-events-none flex flex-col items-start gap-2 opacity-50"} inert={!has("sharing") || undefined}>
             <p className="text-sm font-medium">Código QR</p>
             {qrDataUrl ? (
               /* eslint-disable-next-line @next/next/no-img-element */
@@ -313,7 +315,8 @@ export function CollectorDetail({
         </CardContent>
       </Card>
 
-      <Card>
+      {!has("sharing") ? <LockNotice feature="sharing">Disponible en Pro. Con el plan Gratis compartes el enlace.</LockNotice> : null}
+      <Card inert={!has("sharing") || undefined} className={!has("sharing") ? "opacity-50" : undefined}>
         <CardHeader>
           <CardTitle className="text-base">Insertar en un sitio (embed)</CardTitle>
         </CardHeader>
@@ -346,7 +349,9 @@ export function CollectorDetail({
           <CardTitle className="text-base">Opciones del recopilador</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
+          {!has("collectorOptions") ? <LockNotice feature="collectorOptions" /> : null}
+          {!has("answerEndings") ? <LockNotice feature="answerEndings" /> : null}
+          <div className={has("collectorOptions") ? "flex flex-col gap-1.5" : "pointer-events-none flex flex-col gap-1.5 opacity-50"} inert={!has("collectorOptions") || undefined}>
             <Label htmlFor="accessPassword">Contraseña de acceso</Label>
             <Input
               id="accessPassword"
@@ -357,7 +362,7 @@ export function CollectorDetail({
               autoComplete="off"
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className={has("collectorOptions") ? "flex flex-col gap-1.5" : "pointer-events-none flex flex-col gap-1.5 opacity-50"} inert={!has("collectorOptions") || undefined}>
             <Label htmlFor="responseLimit">Límite de respuestas</Label>
             <Input
               id="responseLimit"
@@ -368,7 +373,7 @@ export function CollectorDetail({
               placeholder="Sin límite"
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className={has("collectorOptions") ? "flex flex-col gap-1.5" : "pointer-events-none flex flex-col gap-1.5 opacity-50"} inert={!has("collectorOptions") || undefined}>
             <Label htmlFor="cutoffAt">Fecha/hora de corte</Label>
             <Input
               id="cutoffAt"
@@ -377,7 +382,7 @@ export function CollectorDetail({
               onChange={(event) => setCutoffLocal(event.target.value)}
             />
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className={has("answerEndings") ? "flex flex-col gap-1.5" : "pointer-events-none flex flex-col gap-1.5 opacity-50"} inert={!has("answerEndings") || undefined}>
             <Label htmlFor="endRedirectUrl">Después de responder: redirigir a una URL</Label>
             <Input
               id="endRedirectUrl"
@@ -391,7 +396,7 @@ export function CollectorDetail({
               dirección. No se aplica a los tests con puntaje.
             </p>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className={has("answerEndings") ? "flex flex-col gap-1.5" : "pointer-events-none flex flex-col gap-1.5 opacity-50"} inert={!has("answerEndings") || undefined}>
             <Label htmlFor="disqualifyMessage">Descalificación: mensaje</Label>
             <Textarea
               id="disqualifyMessage"
@@ -406,7 +411,7 @@ export function CollectorDetail({
               de una pregunta.
             </p>
           </div>
-          <div className="flex flex-col gap-1.5">
+          <div className={has("answerEndings") ? "flex flex-col gap-1.5" : "pointer-events-none flex flex-col gap-1.5 opacity-50"} inert={!has("answerEndings") || undefined}>
             <Label htmlFor="disqualifyRedirectUrl">Descalificación: redirigir a una URL (opcional)</Label>
             <Input
               id="disqualifyRedirectUrl"

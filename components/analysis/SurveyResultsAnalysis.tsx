@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Download, GitBranch, ListTree, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { LockNotice, usePlan } from "@/components/account/PlanProvider";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AnalysisRulesPanel } from "@/components/analysis/AnalysisRulesPanel";
@@ -35,6 +36,7 @@ export function SurveyResultsAnalysis({
   data: AnalysisPayload;
   initialViews: AnalysisView[];
 }) {
+  const { has } = usePlan();
   const [rules, setRules] = useState<AnalysisRulesState>(() => structuredClone(EMPTY_RULES));
   const [views, setViews] = useState<AnalysisView[]>(initialViews);
   const [activeViewId, setActiveViewId] = useState<string | null>(null);
@@ -149,6 +151,9 @@ export function SurveyResultsAnalysis({
 
         <div className="mt-4 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start">
         <div className="flex flex-col gap-4 lg:sticky lg:top-4">
+          {!has("analysisTools") ? <LockNotice feature="analysisTools" /> : null}
+          {has("analysisTools") ? (
+          <>
           <AnalysisRulesPanel
             open
             inline
@@ -166,6 +171,8 @@ export function SurveyResultsAnalysis({
         onViewsChange={setViews}
         onApplyView={applyView}
       />
+          </>
+          ) : null}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
@@ -281,11 +288,15 @@ export function SurveyResultsAnalysis({
         </TabsContent>
 
         <TabsContent value="flow" className="mt-4">
-          <ResponseFlowChart
-            questions={questionsShown}
-            edges={data.edges}
-            responses={filteredResponses}
-          />
+          {has("responseFlow") ? (
+            <ResponseFlowChart
+              questions={questionsShown}
+              edges={data.edges}
+              responses={filteredResponses}
+            />
+          ) : (
+            <LockNotice feature="responseFlow">Muestra por dónde avanzó cada persona. Disponible en Business.</LockNotice>
+          )}
         </TabsContent>
 
         {compare ? (

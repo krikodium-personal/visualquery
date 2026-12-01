@@ -1,5 +1,6 @@
 "use client";
 
+import { LockNotice, usePlan } from "@/components/account/PlanProvider";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { updateSharingOptions } from "@/actions/surveys";
@@ -49,8 +50,11 @@ export function SharingSettings({
       }
     });
 
+  const { has } = usePlan();
   return (
-    <Card>
+    <>
+    {!has("sharing") ? <LockNotice feature="sharing">Disponible en Pro. Con el plan Gratis el link se comparte con el título de la encuesta.</LockNotice> : null}
+    <Card inert={!has("sharing") || undefined} className={!has("sharing") ? "opacity-50" : undefined}>
         <CardHeader>
           <CardTitle className="text-base">Vista previa del link</CardTitle>
         </CardHeader>
@@ -93,5 +97,6 @@ export function SharingSettings({
           </div>
         </CardContent>
     </Card>
+    </>
   );
 }

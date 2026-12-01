@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { LockNotice, usePlan } from "@/components/account/PlanProvider";
 import { Plus, Trash2 } from "lucide-react";
 import { togglePublish, updateCustomVariables } from "@/actions/surveys";
 import { CollectorList, type CollectorRow } from "@/components/surveys/CollectorList";
@@ -33,6 +34,7 @@ export function PublishPanel({
   sharing: SharingValues;
 }) {
   const [isPending, startTransition] = useTransition();
+  const { has } = usePlan();
   const [variables, setVariables] = useState<{ name: string; label: string }[]>(
     customVariables.map((variable) => ({ name: variable.name, label: variable.label ?? "" })),
   );
@@ -105,7 +107,8 @@ export function PublishPanel({
         surveyOpen={published}
       />
 
-      <Card>
+      {!has("customVariables") ? <LockNotice feature="customVariables" /> : null}
+      <Card inert={!has("customVariables") || undefined} className={!has("customVariables") ? "opacity-50" : undefined}>
         <CardHeader>
           <CardTitle className="text-base">Variables personalizadas</CardTitle>
         </CardHeader>

@@ -14,7 +14,7 @@ const R = "#d6463b";
 
 export function SectionTitle({ title, children, className }: { title: string; children?: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("max-w-2xl", className)}>
+    <div className={cn(className)}>
       <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">{title}</h2>
       {children ? <p className="mt-3 text-lg text-muted-foreground">{children}</p> : null}
     </div>
@@ -381,7 +381,7 @@ export function FinalCta({ loggedIn, t, nav }: { loggedIn: boolean; t: Content["
   return (
     <section className="border-t bg-foreground text-background">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-6 py-20 md:flex-row md:items-center md:justify-between">
-        <h2 className="max-w-xl text-3xl font-semibold tracking-tight md:text-4xl">{t.title}</h2>
+        <h2 className="whitespace-pre-line text-3xl font-semibold tracking-tight md:text-4xl">{t.title}</h2>
         <Button size="lg" variant="secondary" nativeButton={false} render={<Link href={loggedIn ? "/dashboard" : "/signup"}>{label}</Link>} />
       </div>
     </section>

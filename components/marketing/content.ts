@@ -241,7 +241,7 @@ const es = {
       },
     ],
   },
-  finalCta: { title: "Arma tu primera encuesta como un mapa" },
+  finalCta: { title: "Arma tu primer encuesta\ncomo te la imaginas en tu cabeza" },
   footer: { plans: "Planes", login: "Iniciar sesión", signup: "Crear cuenta", nav: "Pie de página" },
   pricing: {
     metaTitle: "Planes y precios · Questella",
@@ -567,7 +567,7 @@ const en: Content = {
       },
     ],
   },
-  finalCta: { title: "Build your first survey like a map" },
+  finalCta: { title: "Build your first survey\njust as you picture it in your head" },
   footer: { plans: "Pricing", login: "Log in", signup: "Sign up", nav: "Footer" },
   pricing: {
     metaTitle: "Plans and pricing · Questella",

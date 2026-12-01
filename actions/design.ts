@@ -4,6 +4,7 @@ import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { getUserLimits } from "@/lib/entitlements";
 
 async function requireSurveyOwnership(surveyId: string) {
   const session = await auth();
@@ -112,7 +113,20 @@ export type SurveyDesignInput = z.input<typeof designSchema>;
 
 export async function updateSurveyDesign(surveyId: string, input: SurveyDesignInput) {
   const survey = await requireSurveyOwnership(surveyId);
-  const data = designSchema.parse(input);
+  const parsed = designSchema.parse(input);
+
+  // Sin diseño completo en el plan, solo se guardan título, descripción y ajustes de avance.
+  const session = await auth();
+  const { limits } = await getUserLimits(session!.user!.id);
+  const data = limits.features.fullDesign
+    ? parsed
+    : {
+        title: parsed.title,
+        description: parsed.description,
+        showProgress: parsed.showProgress,
+        progressDisplay: parsed.progressDisplay,
+        advanceMode: parsed.advanceMode,
+      };
 
   await prisma.survey.update({ where: { id: survey.id }, data });
 

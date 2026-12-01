@@ -14,6 +14,8 @@ model User {
   // Alerts for new responses (SurveyMonkey "Alertas de respuestas").
   notifyResponses Boolean  @default(true)
   createdAt       DateTime @default(now())
+  // Plan de la cuenta: free | pro | business | enterprise (ver lib/plans.ts). Sin cobros todavía: se cambia a mano.
+  plan            String   @default("free")
 
   surveys       Survey[]
   notifications Notification[]

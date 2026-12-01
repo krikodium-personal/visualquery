@@ -8,6 +8,18 @@ import { auth } from "@/lib/auth";
 import { sharingOptionsSchema, type SharingOptionsInput } from "@/lib/share-options";
 import { slugify } from "@/lib/slug";
 import type { ActionResult } from "@/lib/action-result";
+import { featureError, getUserLimits } from "@/lib/entitlements";
+import { PLAN_NAMES } from "@/lib/plans";
+
+/** Mensaje si la cuenta ya llegó al máximo de encuestas de su plan, o null. */
+async function surveyLimitError(ownerId: string): Promise<string | null> {
+  const { plan, limits } = await getUserLimits(ownerId);
+  if (limits.surveys === null) return null;
+  const count = await prisma.survey.count({ where: { ownerId } });
+  return count >= limits.surveys
+    ? `El plan ${PLAN_NAMES[plan]} permite hasta ${limits.surveys} encuestas. Pasa a Pro para crear más.`
+    : null;
+}
 import {
   customVariableSchema,
   parseCustomVariables,
@@ -38,6 +50,9 @@ export async function createSurvey(_prevState: { error?: string } | undefined, f
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Datos inválidos" };
   }
+
+  const limitError = await surveyLimitError(ownerId);
+  if (limitError) return { error: limitError };
 
   const slug = slugify(parsed.data.title);
   const survey = await prisma.survey.create({
@@ -103,6 +118,8 @@ export async function updateSharingOptions(
   const ownerId = await requireUserId();
   const result = sharingOptionsSchema.safeParse(input);
   if (!result.success) return { error: result.error.issues[0].message };
+  const sharingLocked = await featureError(ownerId, "sharing");
+  if (sharingLocked) return { error: sharingLocked };
 
   const survey = await prisma.survey.findFirst({ where: { id: surveyId, ownerId }, select: { id: true } });
   if (!survey) return { error: "Encuesta no encontrada" };
@@ -120,6 +137,8 @@ export async function updateCustomVariables(
   variables: CustomVariable[],
 ): Promise<ActionResult> {
   const ownerId = await requireUserId();
+  const variablesLocked = await featureError(ownerId, "customVariables");
+  if (variablesLocked) return { error: variablesLocked };
   const result = z
     .array(customVariableSchema)
     .max(MAX_CUSTOM_VARIABLES, `Hasta ${MAX_CUSTOM_VARIABLES} variables`)
@@ -164,6 +183,8 @@ export async function duplicateSurvey(surveyId: string): Promise<string> {
     },
   });
   if (!survey) throw new Error("Encuesta no encontrada");
+  const limitError = await surveyLimitError(ownerId);
+  if (limitError) throw new Error(limitError);
 
   const {
     id: _id,

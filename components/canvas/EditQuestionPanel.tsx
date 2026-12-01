@@ -9,6 +9,8 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
+import { LockChip, usePlan } from "@/components/account/PlanProvider";
+import { ADVANCED_QUESTION_TYPES } from "@/lib/plans";
 import { Check, Heart, Minus, Plus, Star, ThumbsUp, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -275,6 +277,7 @@ export function EditQuestionPanel({
   /** Only when editing an existing question: asks for confirmation and deletes it. */
   onDelete?: () => void;
 }) {
+  const { has } = usePlan();
   const [tab, setTab] = useState<EditorTab>("edit");
   const [title, setTitle] = useState("");
   const [type, setType] = useState<QuestionType>("single_choice");
@@ -802,10 +805,17 @@ export function EditQuestionPanel({
                       <SelectGroup key={group.label}>
                         <SelectLabel>{group.label}</SelectLabel>
                         {group.types.map((questionType) => (
-                          <SelectItem key={questionType} value={questionType}>
+                          <SelectItem
+                            key={questionType}
+                            value={questionType}
+                            disabled={!has("advancedQuestions") && (ADVANCED_QUESTION_TYPES as readonly string[]).includes(questionType) && questionType !== type}
+                          >
                             <span className="flex items-center gap-2">
                               <QuestionTypeIcon type={questionType} className="size-4 shrink-0" />
                               {QUESTION_TYPE_LABELS[questionType]}
+                              {!has("advancedQuestions") && (ADVANCED_QUESTION_TYPES as readonly string[]).includes(questionType) ? (
+                                <span className="ml-auto text-[11px] text-muted-foreground">Pro</span>
+                              ) : null}
                             </span>
                           </SelectItem>
                         ))}
@@ -821,12 +831,14 @@ export function EditQuestionPanel({
                     id="question-scoring"
                     type="checkbox"
                     checked={scoringEnabled}
+                    disabled={!has("testMode") && !scoringEnabled}
                     onChange={(event) => setScoringEnabled(event.target.checked)}
                     className="size-4 accent-emerald-600"
                   />
                   <Label htmlFor="question-scoring" className="cursor-pointer font-normal">
                     Calificar esta pregunta (habilitar el modo de test)
                   </Label>
+                  {!has("testMode") ? <LockChip feature="testMode" /> : null}
                 </div>
               )}
 
@@ -1440,8 +1452,12 @@ export function EditQuestionPanel({
                             <option value="">Sin cambio / usar canvas</option>
                             {!isDefault && !isRatingSplitValue(row.key) ? (
                               <>
-                                <option value="__end__">Fin de la encuesta</option>
-                                <option value="__disqualify__">Descalificar al encuestado</option>
+                                <option value="__end__" disabled={!has("answerEndings")}>
+                                  Fin de la encuesta{!has("answerEndings") ? " (Pro)" : ""}
+                                </option>
+                                <option value="__disqualify__" disabled={!has("answerEndings")}>
+                                  Descalificar al encuestado{!has("answerEndings") ? " (Pro)" : ""}
+                                </option>
                               </>
                             ) : null}
                             {logicTargets.map((target) => (
@@ -1457,6 +1473,7 @@ export function EditQuestionPanel({
                                 className="text-muted-foreground"
                               >
                                 Cupo de respuestas
+                                {!has("optionQuotas") ? <LockChip feature="optionQuotas" /> : null}
                               </label>
                               <input
                                 id={`quota-${row.key}`}
@@ -1464,7 +1481,8 @@ export function EditQuestionPanel({
                                 min={1}
                                 max={1000000}
                                 inputMode="numeric"
-                                placeholder="Sin cupo"
+                                placeholder={has("optionQuotas") ? "Sin cupo" : "Plan Business"}
+                                disabled={!has("optionQuotas") && option.quota === undefined}
                                 className="h-9 rounded-md border bg-background px-2 text-sm"
                                 value={option.quota ?? ""}
                                 onChange={(event) => {

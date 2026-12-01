@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import type { ActionResult } from "@/lib/action-result";
+import { featureError } from "@/lib/entitlements";
 
 async function ownedSurvey(surveyId: string) {
   const session = await auth();
@@ -20,7 +21,11 @@ export async function deleteResponses(
   responseIds: string[],
 ): Promise<ActionResult & { deleted?: number }> {
   if (responseIds.length === 0) return { error: "No hay respuestas para borrar" };
-  if (!(await ownedSurvey(surveyId))) return { error: "Encuesta no encontrada" };
+  const survey = await ownedSurvey(surveyId);
+  if (!survey) return { error: "Encuesta no encontrada" };
+  const session = await auth();
+  const locked = session?.user ? await featureError(session.user.id, "deleteResponses") : null;
+  if (locked) return { error: locked };
 
   const result = await prisma.response.deleteMany({
     where: { surveyId, id: { in: responseIds } },
