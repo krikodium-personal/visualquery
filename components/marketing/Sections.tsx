@@ -5,6 +5,7 @@ import type { Content } from "@/components/marketing/content";
 import { QUESTION_TYPE_GROUPS } from "@/lib/question-types";
 import { PLANS } from "@/lib/plans";
 import { cn } from "@/lib/utils";
+import { CookieSettingsLink } from "@/components/cookies/CookieConsent";
 
 const GREEN = "text-[#2e9e6b]";
 const RED = "text-[#d6463b]";
@@ -397,6 +398,8 @@ export function MarketingFooter({ t }: { t: Content["footer"] }) {
           <Link href="/precios" className="hover:text-foreground">{t.plans}</Link>
           <Link href="/login" className="hover:text-foreground">{t.login}</Link>
           <Link href="/signup" className="hover:text-foreground">{t.signup}</Link>
+          <Link href="/cookies" className="hover:text-foreground">Cookies</Link>
+          <CookieSettingsLink className="hover:text-foreground">Configurar cookies</CookieSettingsLink>
         </nav>
       </div>
     </footer>

@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CalendarClock, Plus, Send, Trash2, UserPlus, Gauge } from "lucide-react";
+import { CalendarClock, Lock, Plus, Send, Trash2, UserPlus, Gauge } from "lucide-react";
 import { createAutomation, deleteAutomation, setAutomationStatus } from "@/actions/automations";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +35,7 @@ export function AutomationsList({ items }: { items: AutomationItem[] }) {
   const [toDelete, setToDelete] = useState<AutomationItem | null>(null);
   const [pending, startTransition] = useTransition();
 
+  const locked = !has("automations");
   const visible = items.filter((item) => filter === "all" || item.triggerType === filter);
 
   function create(type: Trigger["type"]) {
@@ -161,12 +162,23 @@ export function AutomationsList({ items }: { items: AutomationItem[] }) {
                 <button
                   key={type}
                   type="button"
-                  disabled={pending}
+                  disabled={pending || locked}
+                  aria-disabled={locked}
                   onClick={() => create(type)}
-                  className="flex flex-col items-start gap-2 rounded-xl border p-4 text-left hover:border-primary hover:bg-muted/40 disabled:opacity-60"
+                  className={cn(
+                    "flex flex-col items-start gap-2 rounded-xl border p-4 text-left disabled:opacity-60",
+                    locked ? "cursor-not-allowed" : "hover:border-primary hover:bg-muted/40",
+                  )}
                 >
-                  <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
-                    <Icon className="size-4" />
+                  <span className="flex w-full items-center justify-between">
+                    <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
+                      <Icon className="size-4" />
+                    </span>
+                    {locked ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        <Lock className="size-3" aria-hidden /> Pro
+                      </span>
+                    ) : null}
                   </span>
                   <span className="text-sm font-medium">{TRIGGER_LABELS[type].title}</span>
                   <span className="text-xs text-muted-foreground">{TRIGGER_LABELS[type].text}</span>
