@@ -11,9 +11,9 @@ export const metadata: Metadata = {
 };
 
 const OWN = [
-  ["survey-builder.session-token", "Mantiene tu sesión abierta.", "Necesaria", "Sesión (se renueva mientras uses la plataforma)"],
-  ["survey-builder.csrf-token", "Protege los formularios de inicio de sesión contra falsificaciones.", "Necesaria", "Sesión"],
-  ["survey-builder.callback-url", "Recuerda a qué página volver después de iniciar sesión.", "Necesaria", "Sesión"],
+  ["questella.session-token", "Mantiene tu sesión abierta.", "Necesaria", "Sesión (se renueva mientras uses la plataforma)"],
+  ["questella.csrf-token", "Protege los formularios de inicio de sesión contra falsificaciones.", "Necesaria", "Sesión"],
+  ["questella.callback-url", "Recuerda a qué página volver después de iniciar sesión.", "Necesaria", "Sesión"],
   ["questella-cookies", "Guarda tu elección sobre las cookies. Vive en el almacenamiento local del navegador, no en una cookie.", "Necesaria", "Hasta que la borres"],
 ];
 
