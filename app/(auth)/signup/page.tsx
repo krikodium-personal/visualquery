@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { OAuthButtons } from "@/components/auth/OAuthButtons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BackHome } from "@/components/auth/BackHome";
 import { BuilderThemeSwitch } from "@/components/theme/BuilderThemeSwitch";
 import {
   Card,
@@ -21,6 +22,7 @@ export default function SignupPage() {
 
   return (
     <div className="relative flex flex-1 items-center justify-center p-6">
+      <BackHome />
       <div className="absolute top-4 right-4">
         <BuilderThemeSwitch />
       </div>

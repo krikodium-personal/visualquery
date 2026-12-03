@@ -66,7 +66,7 @@ export default async function CookiesPage() {
     <div className="flex min-h-svh flex-col bg-background text-foreground">
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-6 py-12 leading-relaxed">
         <Link href="/" className="text-sm text-muted-foreground hover:text-foreground">
-          ← Questella
+          ← Volver
         </Link>
         <h1 className="text-3xl font-bold tracking-tight">Política de cookies</h1>
         <p>

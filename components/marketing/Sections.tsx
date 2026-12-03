@@ -398,6 +398,8 @@ export function MarketingFooter({ t }: { t: Content["footer"] }) {
           <Link href="/precios" className="hover:text-foreground">{t.plans}</Link>
           <Link href="/login" className="hover:text-foreground">{t.login}</Link>
           <Link href="/signup" className="hover:text-foreground">{t.signup}</Link>
+          <Link href="/privacidad" className="hover:text-foreground">Privacidad</Link>
+          <Link href="/seguridad" className="hover:text-foreground">Seguridad</Link>
           <Link href="/cookies" className="hover:text-foreground">Cookies</Link>
           <CookieSettingsLink className="hover:text-foreground">Configurar cookies</CookieSettingsLink>
         </nav>
