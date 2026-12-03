@@ -19,7 +19,7 @@ async function requireSurveyOwnership(surveyId: string) {
 
 const hexColor = z
   .string()
-  .regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "Usá un color en formato #rrggbb");
+  .regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "Usa un color en formato #rrggbb");
 
 /** Empty text inputs come through as "" — store them as null instead. */
 const optionalText = z

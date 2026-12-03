@@ -174,7 +174,7 @@ export function SurveyRunner({
 
   useEffect(() => {
     if (preview || !collectorId) return;
-    startResponse(collectorId, variables).then(setResponseId).catch(() => toast.error("La encuesta no está disponible. Recargá la página para ver su estado."));
+    startResponse(collectorId, variables).then(setResponseId).catch(() => toast.error("La encuesta no está disponible. Recarga la página para ver su estado."));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [collectorId, preview]);
 
@@ -332,7 +332,7 @@ export function SurveyRunner({
       <CenteredCard {...shell}>
         <h2 className="text-2xl font-semibold">Gracias por tu tiempo</h2>
         <p className="text-muted-foreground">
-          {disqualifyMessage?.trim() || "Con tus respuestas no podés continuar con esta encuesta."}
+          {disqualifyMessage?.trim() || "Con tus respuestas no puedes continuar con esta encuesta."}
         </p>
         {redirectTarget && !preview ? (
           <p className="text-xs text-muted-foreground">Te estamos redirigiendo…</p>
@@ -676,10 +676,10 @@ function matrixRuleText(question: RuntimeQuestion): string | null {
   const rows = (n: number) => (n === 1 ? "1 fila" : `${n} filas`);
   if (min == null && max == null) return null;
   if (min != null && max != null) {
-    return min === max ? `Respondé ${rows(min)}` : `Respondé entre ${min} y ${rows(max)}`;
+    return min === max ? `Responde ${rows(min)}` : `Responde entre ${min} y ${rows(max)}`;
   }
-  if (min != null) return `Respondé al menos ${rows(min)}`;
-  return `Respondé como máximo ${rows(max ?? 1)}`;
+  if (min != null) return `Responde al menos ${rows(min)}`;
+  return `Responde como máximo ${rows(max ?? 1)}`;
 }
 
 function isAnswerComplete(question: RuntimeQuestion, value: AnswerValue): boolean {
@@ -1049,7 +1049,7 @@ function QuestionInput({
           disabled={disabled}
           className={cn("h-10 w-full border bg-background px-3 text-sm", shapeClass)}
         >
-          <option value="">Seleccioná una opción</option>
+          <option value="">Selecciona una opción</option>
           {listed.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
@@ -1069,7 +1069,7 @@ function QuestionInput({
                 style={widthStyle}
                 disabled={disabled}
                 className={shapeClass}
-                placeholder={config.mode === "option" ? "Especificá tu respuesta" : undefined}
+                placeholder={config.mode === "option" ? "Especifica tu respuesta" : undefined}
                 onChange={(event) => emit(choice, event.target.value)}
               />
             ) : (
@@ -1079,7 +1079,7 @@ function QuestionInput({
                 style={widthStyle}
                 disabled={disabled}
                 className={shapeClass}
-                placeholder={config.mode === "option" ? "Especificá tu respuesta" : undefined}
+                placeholder={config.mode === "option" ? "Especifica tu respuesta" : undefined}
                 onChange={(event) => emit(choice, event.target.value)}
               />
             )}
@@ -1163,7 +1163,7 @@ function QuestionInput({
                             className={selectClass}
                             aria-label={`${row.label} – ${column.label}`}
                           >
-                            <option value="">Seleccioná</option>
+                            <option value="">Selecciona</option>
                             {choicesOf(column.value).map((choice) => (
                               <option key={choice.value} value={choice.value}>
                                 {choice.label}
@@ -1191,7 +1191,7 @@ function QuestionInput({
           <label key={row.value} className="flex flex-col gap-1.5 text-sm">
             <span>{row.label}</span>
             <select value={String(record[row.value] ?? "")} onChange={(event) => onChange({ ...record, [row.value]: event.target.value })} disabled={disabled} className={cn("h-10 border bg-background px-3", shapeClass)}>
-              <option value="">Seleccioná</option>
+              <option value="">Selecciona</option>
               {menuChoices.map((choice) => <option key={choice.value} value={choice.value}>{choice.label}</option>)}
             </select>
           </label>
@@ -1227,7 +1227,7 @@ function QuestionInput({
           <label key={key} className="flex flex-col gap-1.5 text-sm">
             <span>{key === "best" ? "Mejor" : "Peor"}</span>
             <select value={String(record[key] ?? "")} onChange={(event) => onChange({ ...record, [key]: event.target.value })} disabled={disabled} className={cn("h-10 border bg-background px-3", shapeClass)}>
-              <option value="">Seleccioná</option>
+              <option value="">Selecciona</option>
               {question.options.map((option) => <option key={option.value} value={option.value} disabled={record[key === "best" ? "worst" : "best"] === option.value}>{option.label}</option>)}
             </select>
           </label>
@@ -1245,11 +1245,11 @@ function QuestionInput({
       question.minSelections == null || selected.length >= question.minSelections;
     const validationMessage = question.selectionErrorMessage || (
       question.minSelections != null && question.minSelections === question.maxSelections
-        ? `Seleccioná exactamente ${question.minSelections} opciones.`
+        ? `Selecciona exactamente ${question.minSelections} opciones.`
         : question.minSelections != null
-          ? `Seleccioná al menos ${question.minSelections} opciones.`
+          ? `Selecciona al menos ${question.minSelections} opciones.`
           : question.maxSelections != null
-            ? `Seleccioná como máximo ${question.maxSelections} opciones.`
+            ? `Selecciona como máximo ${question.maxSelections} opciones.`
             : ""
     );
     return (
@@ -1310,11 +1310,11 @@ function QuestionInput({
     const validationMessage =
       question.selectionErrorMessage ||
       (question.minSelections != null && question.minSelections === question.maxSelections
-        ? `Seleccioná exactamente ${question.minSelections} ${question.minSelections === 1 ? "imagen" : "imágenes"}.`
+        ? `Selecciona exactamente ${question.minSelections} ${question.minSelections === 1 ? "imagen" : "imágenes"}.`
         : question.minSelections != null
-          ? `Seleccioná al menos ${question.minSelections} ${question.minSelections === 1 ? "imagen" : "imágenes"}.`
+          ? `Selecciona al menos ${question.minSelections} ${question.minSelections === 1 ? "imagen" : "imágenes"}.`
           : question.maxSelections != null
-            ? `Seleccioná como máximo ${question.maxSelections} ${question.maxSelections === 1 ? "imagen" : "imágenes"}.`
+            ? `Selecciona como máximo ${question.maxSelections} ${question.maxSelections === 1 ? "imagen" : "imágenes"}.`
             : "");
     const isChecked = (optionValue: string) =>
       multi ? selectedMany.includes(optionValue) : selected === optionValue;
@@ -1414,7 +1414,7 @@ function QuestionInput({
       {otherSelected ? (
         <Input
           autoFocus
-          placeholder="Especificá tu respuesta"
+          placeholder="Especifica tu respuesta"
           disabled={disabled}
           className="mt-1"
           onChange={() => {

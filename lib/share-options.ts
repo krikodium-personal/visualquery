@@ -8,7 +8,7 @@ export const slugSchema = z
   .toLowerCase()
   .min(3, "El final del link necesita al menos 3 caracteres")
   .max(100, "El final del link admite hasta 100 caracteres")
-  .regex(SLUG_PATTERN, "Usá letras sin tildes, números y guiones (sin espacios ni guiones al borde)");
+  .regex(SLUG_PATTERN, "Usa letras sin tildes, números y guiones (sin espacios ni guiones al borde)");
 
 /** Only http(s) targets: anything else (javascript:, data:) must never be a redirect. */
 const httpUrl = z
@@ -78,5 +78,5 @@ export type CollectorOptionsInput = z.input<typeof collectorOptionsSchema>;
 export const collectorNameSchema = z
   .string()
   .trim()
-  .min(1, "Poné un nombre para el recopilador")
+  .min(1, "Pon un nombre para el recopilador")
   .max(80, "El nombre admite hasta 80 caracteres");

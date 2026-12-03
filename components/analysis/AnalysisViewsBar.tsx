@@ -41,7 +41,7 @@ export function AnalysisViewsBar({
   function handleSave() {
     const trimmed = name.trim();
     if (!trimmed) {
-      toast.error("Escribí un nombre para la vista");
+      toast.error("Escribe un nombre para la vista");
       return;
     }
     const view = createAnalysisView(trimmed, rules);
@@ -96,7 +96,7 @@ export function AnalysisViewsBar({
         </div>
       ) : (
         <p className="mt-1 text-xs text-muted-foreground">
-          Guardá la combinación actual de reglas (filtrar / comparar / mostrar).
+          Guarda la combinación actual de reglas (filtrar / comparar / mostrar).
         </p>
       )}
 

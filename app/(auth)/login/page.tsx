@@ -47,7 +47,7 @@ export default function LoginPage() {
           <p className="text-3xl font-bold tracking-tight">Questella</p>
           <div className="space-y-1.5">
             <CardTitle>Iniciar sesión</CardTitle>
-            <CardDescription>Entrá para armar y gestionar tus encuestas.</CardDescription>
+            <CardDescription>Entra para armar y gestionar tus encuestas.</CardDescription>
           </div>
         </CardHeader>
         <CardContent>
@@ -90,9 +90,9 @@ export default function LoginPage() {
             </Button>
           </form>
           <p className="mt-4 text-center text-sm text-muted-foreground">
-            ¿No tenés cuenta?{" "}
+            ¿No tienes cuenta?{" "}
             <Link href="/signup" className="underline underline-offset-4">
-              Creá una
+              Crea una
             </Link>
           </p>
         </CardContent>

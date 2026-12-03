@@ -22,7 +22,7 @@ export default async function DashboardPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Tus encuestas</h1>
-          <p className="text-muted-foreground">Creá una nueva o seguí editando una existente.</p>
+          <p className="text-muted-foreground">Crea una nueva o sigue editando una existente.</p>
         </div>
         <div className="flex items-center gap-2">
           <AiSurveyDialog />

@@ -151,7 +151,7 @@ export async function submitAnswer(
       (option) => full.has(option.value) && answerMatchesOption(value, option.value),
     );
     if (blocked) {
-      throw new Error("Esa opción ya alcanzó su cupo. Recargá la página y elegí otra.");
+      throw new Error("Esa opción ya alcanzó su cupo. Recarga la página y elige otra.");
     }
   }
 

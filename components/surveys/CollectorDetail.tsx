@@ -308,7 +308,7 @@ export function CollectorDetail({
                 <Download className="size-4" /> Descargar PNG
               </Button>
               <p className="text-xs text-muted-foreground">
-                Escanealo para abrir el link público en el celular.
+                Escanéalo para abrir el link público en el celular.
               </p>
             </div>
           </div>
@@ -322,7 +322,7 @@ export function CollectorDetail({
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
           <p className="text-sm text-muted-foreground">
-            Copiá este código en tu página web para mostrar la encuesta dentro de un iframe.
+            Copia este código en tu página web para mostrar la encuesta dentro de un iframe.
           </p>
           <textarea
             readOnly
@@ -358,7 +358,7 @@ export function CollectorDetail({
               type="text"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Dejala vacía para acceso libre"
+              placeholder="Déjala vacía para acceso libre"
               autoComplete="off"
             />
           </div>
@@ -403,7 +403,7 @@ export function CollectorDetail({
               value={disqualifyMessage}
               maxLength={500}
               rows={2}
-              placeholder="Con tus respuestas no podés continuar con esta encuesta."
+              placeholder="Con tus respuestas no puedes continuar con esta encuesta."
               onChange={(event) => setDisqualifyMessage(event.target.value)}
             />
             <p className="text-xs text-muted-foreground">

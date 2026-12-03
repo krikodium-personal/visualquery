@@ -87,10 +87,10 @@ export function PublishPanel({
         <CardContent className="flex flex-col gap-4">
           <p className="text-sm text-muted-foreground">
             {published
-              ? "Cualquiera con el link de un recopilador abierto puede responderla. Si la cerrás, deja de aceptar respuestas en todos."
+              ? "Cualquiera con el link de un recopilador abierto puede responderla. Si la cierras, deja de aceptar respuestas en todos."
               : noQuestions
-                ? "Agregá al menos una pregunta antes de publicarla."
-                : "No está aceptando respuestas. Abrila para compartir los links."}
+                ? "Agrega al menos una pregunta antes de publicarla."
+                : "No está aceptando respuestas. Ábrela para compartir los links."}
           </p>
           <div>
             <Button onClick={handleToggle} disabled={isPending || (!published && noQuestions)}>

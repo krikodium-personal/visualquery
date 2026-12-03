@@ -262,7 +262,7 @@ export function DesignForm({
               <div className="space-y-1">
                 <CardTitle className="text-base">Barra de progreso</CardTitle>
                 <p className="text-sm font-normal text-muted-foreground">
-                  Mostrá el avance mientras se responde la encuesta.
+                  Muestra el avance mientras se responde la encuesta.
                 </p>
               </div>
               <Switch
@@ -303,7 +303,7 @@ export function DesignForm({
               <div className="space-y-1">
                 <CardTitle className="text-base">Modo de avance</CardTitle>
                 <p className="text-sm font-normal text-muted-foreground">
-                  Definí cómo se pasa a la siguiente pregunta. Las de selección múltiple
+                  Define cómo se pasa a la siguiente pregunta. Las de selección múltiple
                   siempre usan el botón Siguiente.
                 </p>
               </div>
@@ -380,7 +380,7 @@ export function DesignForm({
                   aria-label="Ancho personalizado del logo"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Arrastrá el control para ajustar el ancho. La altura se escala proporcionalmente.
+                  Arrastra el control para ajustar el ancho. La altura se escala proporcionalmente.
                 </p>
               </div>
               <div className="flex flex-col gap-2">
@@ -445,7 +445,7 @@ export function DesignForm({
                 <div>
                   <Label>Temas</Label>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Elegí una base visual y después personalizá sus colores, tipografía y superficies.
+                    Elige una base visual y después personaliza sus colores, tipografía y superficies.
                   </p>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">

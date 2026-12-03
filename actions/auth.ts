@@ -7,7 +7,7 @@ import { signIn } from "@/lib/auth";
 import { AuthError } from "next-auth";
 
 const signupSchema = z.object({
-  name: z.string().min(1, "Ingresá tu nombre"),
+  name: z.string().min(1, "Ingresa tu nombre"),
   email: z.string().email("Email inválido"),
   password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
 });

@@ -138,7 +138,7 @@ export async function updateCollectorSlug(collectorId: string, slug: string): Pr
     where: { slug: parsed.data },
     select: { id: true },
   });
-  if (taken) return { error: "Ese final de link ya está en uso, probá con otro" };
+  if (taken) return { error: "Ese final de link ya está en uso, prueba con otro" };
 
   await prisma.collector.update({ where: { id: collectorId }, data: { slug: parsed.data } });
   refresh(collector.surveyId, collector.slug);

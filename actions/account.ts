@@ -14,7 +14,7 @@ async function currentUser() {
 }
 
 export async function updateProfileName(name: string): Promise<ActionResult> {
-  const parsed = z.string().trim().min(1, "Ingresá tu nombre").max(80).safeParse(name);
+  const parsed = z.string().trim().min(1, "Ingresa tu nombre").max(80).safeParse(name);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const user = await currentUser();
   if (!user) return { error: "No autenticado" };

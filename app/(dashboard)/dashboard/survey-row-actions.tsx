@@ -147,7 +147,7 @@ export function SurveyRowActions({
               if (status === "published") copyShareLink();
               else {
                 router.push(`/surveys/${surveyId}/publish`);
-                toast.message("Abrí la encuesta para compartir el link público");
+                toast.message("Abre la encuesta para compartir el link público");
               }
             }}
           >

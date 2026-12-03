@@ -124,7 +124,7 @@ export function CookieConsent() {
           className="fixed bottom-4 left-4 z-[100] w-[min(440px,calc(100vw-2rem))] rounded-2xl border bg-popover p-5 text-sm text-popover-foreground shadow-xl"
         >
           <p className="mb-4 leading-relaxed">
-            Usamos cookies necesarias para que Questella funcione. Si aceptás, también cargamos herramientas de medición
+            Usamos cookies necesarias para que Questella funcione. Si aceptas, también cargamos herramientas de medición
             para mejorar el producto.{" "}
             <Link href="/cookies" className="underline underline-offset-4 hover:text-foreground">
               Política de cookies

@@ -6,7 +6,7 @@ import { auth } from "@/lib/auth";
 import type { ActionResult } from "@/lib/action-result";
 import { MAX_COMMENT_LENGTH, MAX_COMMENTS_PER_SURVEY, type CommentItem } from "@/lib/comments";
 
-const bodySchema = z.string().trim().min(1, "Escribí un comentario").max(MAX_COMMENT_LENGTH, "El comentario es demasiado largo");
+const bodySchema = z.string().trim().min(1, "Escribe un comentario").max(MAX_COMMENT_LENGTH, "El comentario es demasiado largo");
 
 async function ownedSurvey(surveyId: string) {
   const session = await auth();
@@ -81,7 +81,7 @@ export async function editComment(surveyId: string, id: string, body: string): P
   const parsed = bodySchema.safeParse(body);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const mine = await prisma.surveyComment.findFirst({ where: { id, surveyId, authorId: owner.userId } });
-  if (!mine) return { error: "Solo podés editar tus comentarios" };
+  if (!mine) return { error: "Solo puedes editar tus comentarios" };
   const row = await prisma.surveyComment.update({ where: { id }, data: { body: parsed.data }, include });
   return { comment: toItem(row) };
 }

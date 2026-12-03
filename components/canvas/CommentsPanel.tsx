@@ -220,7 +220,7 @@ export function CommentsPanel({
         {threads.length === 0 ? (
           <div className="mt-10 text-center text-sm text-muted-foreground">
             <p className="font-medium text-foreground">Todavía no hay comentarios</p>
-            <p className="mt-1">Usá los comentarios para dejar notas o preguntas sobre la encuesta y sus preguntas.</p>
+            <p className="mt-1">Usa los comentarios para dejar notas o preguntas sobre la encuesta y sus preguntas.</p>
           </div>
         ) : (
           <ul className="flex flex-col gap-5">

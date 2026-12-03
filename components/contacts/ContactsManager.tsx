@@ -200,7 +200,7 @@ export function ContactsManager({ contacts, groups }: { contacts: ContactRow[]; 
                 {visible.length === 0 ? (
                   <tr>
                     <td colSpan={9} className="px-3 py-10 text-center text-muted-foreground">
-                      {contacts.length === 0 ? "Todavía no tenés contactos. Agregá uno o pegá una lista." : "No hay contactos para mostrar."}
+                      {contacts.length === 0 ? "Todavía no tienes contactos. Agrega uno o pega una lista." : "No hay contactos para mostrar."}
                     </td>
                   </tr>
                 ) : (

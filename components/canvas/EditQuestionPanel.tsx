@@ -348,8 +348,8 @@ export function EditQuestionPanel({
     options.filter((option) => option.kind === "choice" && option.columnValue === columnValue);
   const matrixProblem = (() => {
     if (type !== "dropdown_matrix") return null;
-    if (!matrixRows.some((row) => row.label.trim())) return "Agregá al menos una fila.";
-    if (!matrixColumns.length) return "Agregá al menos una columna.";
+    if (!matrixRows.some((row) => row.label.trim())) return "Agrega al menos una fila.";
+    if (!matrixColumns.length) return "Agrega al menos una columna.";
     for (const column of matrixColumns) {
       if (!column.label.trim()) return "Todas las columnas necesitan un nombre.";
       if (!choicesOfColumn(column.value).some((choice) => choice.label.trim())) {
@@ -766,7 +766,7 @@ export function EditQuestionPanel({
                   id="question-title"
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
-                  placeholder="¿Qué querés preguntar?"
+                  placeholder="¿Qué quieres preguntar?"
                   autoFocus
                   required
                 />
@@ -1258,7 +1258,7 @@ export function EditQuestionPanel({
                         id="matrix-rule-message"
                         value={selectionErrorMessage}
                         onChange={(event) => setSelectionErrorMessage(event.target.value)}
-                        placeholder="Por favor, respondé la cantidad indicada de filas"
+                        placeholder="Por favor, responde la cantidad indicada de filas"
                       />
                     </>
                   ) : null}
@@ -1381,8 +1381,8 @@ export function EditQuestionPanel({
                         onChange={(event) => setSelectionErrorMessage(event.target.value)}
                         placeholder={
                           type === "image_choice"
-                            ? "Por favor, seleccioná la cantidad indicada de imágenes"
-                            : "Por favor, seleccioná la cantidad indicada de opciones"
+                            ? "Por favor, selecciona la cantidad indicada de imágenes"
+                            : "Por favor, selecciona la cantidad indicada de opciones"
                         }
                       />
                     </div>
@@ -1397,14 +1397,14 @@ export function EditQuestionPanel({
               {!canLogic ? (
                 <p className="rounded-lg border border-dashed px-3 py-8 text-center text-sm text-muted-foreground">
                   La lógica por respuesta aplica a opción múltiple, casillas, menú desplegable y
-                  elección de imagen. También podés conectar flechas en el canvas.
+                  elección de imagen. También puedes conectar flechas en el canvas.
                 </p>
               ) : (
                 <>
                   <p className="text-sm text-muted-foreground">
-                    Para cada respuesta, elegí a qué pregunta saltar, terminar la encuesta o
-                    descalificar al encuestado (como Skip Logic de SurveyMonkey). Dejá «Sin cambio»
-                    para no definir un salto desde acá. El cupo limita cuántas respuestas
+                    Para cada respuesta, elige a qué pregunta saltar, terminar la encuesta o
+                    descalificar al encuestado (como Skip Logic de SurveyMonkey). Deja «Sin cambio»
+                    para no definir un salto desde aquí. El cupo limita cuántas respuestas
                     completadas pueden elegir esa opción; al llenarse deja de mostrarse.
                   </p>
                   <div className="flex flex-col gap-3">
@@ -1762,8 +1762,8 @@ function RatingEditor({
               <span className="text-muted-foreground">· Rama 2: más que eso</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              En el canvas aparecen dos salidas; conectá cada una a la pregunta que quieras, o
-              definilo en la pestaña Lógica.
+              En el canvas aparecen dos salidas; conecta cada una a la pregunta que quieras, o
+              defínelo en la pestaña Lógica.
             </p>
           </>
         ) : null}
@@ -1854,7 +1854,7 @@ function OptionEditor({
       <Label>{title}</Label>
       {imageUrls && (
         <p className="text-xs text-muted-foreground">
-          Marcá la o las opciones correctas. Los puntos se asignan aparte, con «Calificar esta
+          Marca la o las opciones correctas. Los puntos se asignan aparte, con «Calificar esta
           pregunta».
         </p>
       )}

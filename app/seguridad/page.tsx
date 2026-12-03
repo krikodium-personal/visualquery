@@ -30,13 +30,13 @@ const OBJECTIVES = [
 
 const CONTROLS = [
   ["Conexión cifrada.", "Todo el tráfico entre tu navegador y Questella viaja por HTTPS."],
-  ["Contraseñas protegidas.", "Se guardan con un hash irreversible: nadie en Questella puede leerlas. También podés entrar con tu cuenta de Google, sin que conozcamos tu contraseña de Google."],
-  ["Sesiones seguras.", "La sesión vive en una cookie firmada, inaccesible desde JavaScript y que solo viaja por HTTPS. Dura hasta 30 días o hasta que cerrás sesión."],
+  ["Contraseñas protegidas.", "Se guardan con un hash irreversible: nadie en Questella puede leerlas. También puedes entrar con tu cuenta de Google, sin que conozcamos tu contraseña de Google."],
+  ["Sesiones seguras.", "La sesión vive en una cookie firmada, inaccesible desde JavaScript y que solo viaja por HTTPS. Dura hasta 30 días o hasta que cierras sesión."],
   ["Aislamiento por cuenta.", "Cada encuesta, respuesta y contacto pertenece a una cuenta, y solo esa cuenta puede verlos y modificarlos."],
-  ["Borrado real.", "Podés eliminar tu cuenta cuando quieras. Se borran tus encuestas, respuestas, contactos y automatizaciones."],
+  ["Borrado real.", "Puedes eliminar tu cuenta cuando quieras. Se borran tus encuestas, respuestas, contactos y automatizaciones."],
   ["Respuestas sin dirección IP.", "No guardamos la dirección IP de quien responde dentro de la respuesta."],
   ["Integraciones acotadas.", "Las automatizaciones solo llaman a direcciones HTTPS con nombre de dominio; rechazamos direcciones IP directas y nombres locales."],
-  ["Medición solo con tu consentimiento.", "No cargamos herramientas de medición hasta que aceptás, y nunca en las encuestas públicas."],
+  ["Medición solo con tu consentimiento.", "No cargamos herramientas de medición hasta que aceptas, y nunca en las encuestas públicas."],
   ["Sin entrenamiento con tus datos.", "No usamos tus respuestas para entrenar modelos de inteligencia artificial."],
 ];
 
@@ -93,8 +93,8 @@ export default function SecurityPage() {
 
       <h2 className={legalH2}>Contacto</h2>
       <p>
-        Si encontrás una vulnerabilidad, sospechás un incidente o tu organización necesita un cuestionario de seguridad o un
-        acuerdo de tratamiento de datos (DPA), escribinos a <strong>info@questella.net</strong>. Respondemos a quien informe
+        Si encuentras una vulnerabilidad, sospechas un incidente o tu organización necesita un cuestionario de seguridad o un
+        acuerdo de tratamiento de datos (DPA), escríbenos a <strong>info@questella.net</strong>. Respondemos a quien informe
         de buena fe y sin acceder a datos de terceros. Si un incidente afecta a tus datos personales, te lo comunicaremos
         [COMPLETAR: plazo, por ejemplo sin demora indebida y en un máximo de 72 horas desde que lo confirmemos].
       </p>

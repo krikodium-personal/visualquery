@@ -18,7 +18,7 @@ const OWN = [
 ];
 
 const THIRD = [
-  ["Google Tag Manager (Google)", "Carga las herramientas de medición que configuramos. No se carga hasta que aceptás.", "Medición", "Según cada etiqueta"],
+  ["Google Tag Manager (Google)", "Carga las herramientas de medición que configuramos. No se carga hasta que aceptas.", "Medición", "Según cada etiqueta"],
   ["_ga, _ga_* (Google Analytics, si está activo en Tag Manager)", "Distingue visitantes y sesiones para medir el uso del sitio y la plataforma.", "Medición", "Hasta 2 años"],
 ];
 
@@ -85,7 +85,7 @@ export default async function CookiesPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>Por permanencia:</strong> de sesión (se borran al cerrar el navegador) y persistentes (quedan hasta que
-            vencen o las borrás).
+            vencen o las borras).
           </li>
           <li>
             <strong>Por titular:</strong> propias (las instala Questella) y de terceros (las instala otra empresa, como
@@ -103,18 +103,18 @@ export default async function CookiesPage() {
         <h3 className="mt-2 font-semibold">Cookies de terceros</h3>
         <CookieTable head={["Nombre", "Para qué sirve", "Tipo", "Duración"]} rows={THIRD} />
         <p className="text-sm text-muted-foreground">
-          Las cookies de medición solo se instalan si aceptás. Si elegís «Solo necesarias», Google Tag Manager no se carga y
+          Las cookies de medición solo se instalan si aceptas. Si eliges «Solo necesarias», Google Tag Manager no se carga y
           las señales de consentimiento de Google quedan en «denegado».
         </p>
 
         <h2 className={h2}>4. Cómo elegir y cómo desactivarlas</h2>
         <p>
-          Al entrar te preguntamos si aceptás todas las cookies o solo las necesarias; las dos opciones son igual de fáciles.
-          Guardamos tu respuesta en el almacenamiento local del navegador. Podés cambiarla cuando quieras con{" "}
+          Al entrar te preguntamos si aceptas todas las cookies o solo las necesarias; las dos opciones son igual de fáciles.
+          Guardamos tu respuesta en el almacenamiento local del navegador. Puedes cambiarla cuando quieras con{" "}
           <CookieSettingsLink className={link}>Configurar cookies</CookieSettingsLink>.
         </p>
         <p>
-          También podés bloquear o borrar cookies desde tu navegador, aunque las necesarias son imprescindibles para iniciar
+          También puedes bloquear o borrar cookies desde tu navegador, aunque las necesarias son imprescindibles para iniciar
           sesión. Guías de los principales navegadores:
         </p>
         <ul className="list-disc space-y-1 pl-5">

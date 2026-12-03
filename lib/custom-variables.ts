@@ -7,7 +7,7 @@ export const customVariableSchema = z.object({
     .trim()
     .min(1, "El nombre es obligatorio")
     .max(50, "El nombre admite hasta 50 caracteres")
-    .regex(/^[A-Za-z0-9_-]+$/, "Usá letras, números, guion o guion bajo, sin espacios"),
+    .regex(/^[A-Za-z0-9_-]+$/, "Usa letras, números, guion o guion bajo, sin espacios"),
   label: z.string().trim().max(250).optional(),
 });
 

@@ -145,7 +145,7 @@ export function NotificationCenter() {
               <p className="py-10 text-center text-muted-foreground">Cargando…</p>
             ) : items.length === 0 ? (
               <p className="py-10 text-center text-muted-foreground">
-                Todavía no tenés notificaciones. Te avisamos cuando lleguen respuestas nuevas.
+                Todavía no tienes notificaciones. Te avisamos cuando lleguen respuestas nuevas.
               </p>
             ) : (
               <ul className="flex flex-col">

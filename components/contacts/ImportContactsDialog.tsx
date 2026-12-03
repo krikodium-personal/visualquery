@@ -116,8 +116,8 @@ export function ImportContactsDialog({
             <div className="flex flex-col gap-2 rounded-lg border bg-muted/20 p-4">
               {source !== "csv" ? (
                 <p className="text-sm text-muted-foreground">
-                  Todavía no podemos conectarnos con {sourceLabel}. Exportá tus contactos de {sourceLabel} como
-                  archivo CSV y cargalo acá.
+                  Todavía no podemos conectarnos con {sourceLabel}. Exporta tus contactos de {sourceLabel} como
+                  archivo CSV y cárgalo aquí.
                 </p>
               ) : null}
               <p className="text-xs text-muted-foreground">

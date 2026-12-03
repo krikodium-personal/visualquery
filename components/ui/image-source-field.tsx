@@ -124,7 +124,7 @@ export function ImageSourceField({
     event.target.value = "";
     if (!file) return;
     if (!ACCEPTED_IMAGE_TYPES.has(file.type)) {
-      toast.error("Usá una imagen PNG, JPG, WebP o GIF");
+      toast.error("Usa una imagen PNG, JPG, WebP o GIF");
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
@@ -202,7 +202,7 @@ export function ImageSourceField({
 
       {framing && current ? (
         <div className="flex flex-col gap-1 text-xs text-muted-foreground">
-          <span>Arrastrá la imagen para encuadrarla</span>
+          <span>Arrastra la imagen para encuadrarla</span>
           <div className="flex items-center gap-2">
             <span className="shrink-0">Zoom</span>
             <input
@@ -275,7 +275,7 @@ export function ImageSourceField({
           uploadedImage
             ? "Imagen subida desde archivo"
             : compact
-              ? "o pegá una URL de imagen"
+              ? "o pega una URL de imagen"
               : "https://tusitio.com/imagen.png"
         }
       />

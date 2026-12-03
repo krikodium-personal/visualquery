@@ -91,7 +91,7 @@ export async function setSurveyStatus(surveyId: string, status: "draft" | "publi
   });
   if (!survey) throw new Error("Encuesta no encontrada");
   if (next === "published" && survey._count.questions === 0) {
-    throw new Error("Agregá al menos una pregunta antes de abrir la encuesta");
+    throw new Error("Agrega al menos una pregunta antes de abrir la encuesta");
   }
   await prisma.survey.update({ where: { id: surveyId, ownerId }, data: { status: next } });
   revalidatePath("/dashboard");

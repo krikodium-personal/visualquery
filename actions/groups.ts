@@ -16,7 +16,7 @@ async function ownedSurveyId(surveyId: string): Promise<string | null> {
   return survey?.id ?? null;
 }
 
-const nameSchema = z.string().trim().min(1, "Ingresá un nombre para el grupo").max(60, "El nombre es demasiado largo");
+const nameSchema = z.string().trim().min(1, "Ingresa un nombre para el grupo").max(60, "El nombre es demasiado largo");
 
 /** Groups left without cards are removed. */
 async function dropEmptyGroups(surveyId: string) {
@@ -37,9 +37,9 @@ export async function createQuestionGroup(
   if (!(await ownedSurveyId(surveyId))) return { error: "Encuesta no encontrada" };
   const parsed = nameSchema.safeParse(name);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
-  if (questionIds.length === 0) return { error: "Seleccioná al menos una pregunta" };
+  if (questionIds.length === 0) return { error: "Selecciona al menos una pregunta" };
   if (!(await allQuestionsBelong(surveyId, questionIds))) {
-    return { error: "Guardá los cambios del canvas antes de agrupar" };
+    return { error: "Guarda los cambios del canvas antes de agrupar" };
   }
 
   const existing = await prisma.questionGroup.findMany({ where: { surveyId }, select: { color: true } });
@@ -59,7 +59,7 @@ export async function setQuestionsGroup(
 ): Promise<ActionResult> {
   if (!(await ownedSurveyId(surveyId))) return { error: "Encuesta no encontrada" };
   if (!(await allQuestionsBelong(surveyId, questionIds))) {
-    return { error: "Guardá los cambios del canvas antes de agrupar" };
+    return { error: "Guarda los cambios del canvas antes de agrupar" };
   }
   if (groupId) {
     const group = await prisma.questionGroup.findFirst({ where: { id: groupId, surveyId }, select: { id: true } });

@@ -39,7 +39,7 @@ export function CompareResults({
     return (
       <Card>
         <CardContent className="py-12 text-center text-muted-foreground">
-          Elegí al menos 2 opciones de una pregunta en Comparar.
+          Elige al menos 2 opciones de una pregunta en Comparar.
         </CardContent>
       </Card>
     );

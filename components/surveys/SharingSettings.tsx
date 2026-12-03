@@ -60,7 +60,7 @@ export function SharingSettings({
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           <p className="text-sm text-muted-foreground">
-            Cómo se ve el link al compartirlo en WhatsApp, redes o correo. Si lo dejás vacío se usa
+            Cómo se ve el link al compartirlo en WhatsApp, redes o correo. Si lo dejas vacío se usa
             el título de la encuesta.
           </p>
           <div className="flex flex-col gap-1.5">

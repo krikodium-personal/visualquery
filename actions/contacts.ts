@@ -37,7 +37,7 @@ async function joinGroup(userId: string, contactIds: string[], groupId: string) 
   if (added.length > 0) after(() => fireContactAddedEvent(userId, added, groupId).catch((e) => console.error(e)));
 }
 
-const groupNameSchema = z.string().trim().min(1, "Ingresá un nombre").max(60);
+const groupNameSchema = z.string().trim().min(1, "Ingresa un nombre").max(60);
 
 /** Creates a contact; optionally adds it to an existing group or to a new one (created if missing). */
 export async function createContact(
@@ -51,7 +51,7 @@ export async function createContact(
   const exists = await prisma.contact.findUnique({
     where: { userId_email: { userId, email: parsed.data.email } },
   });
-  if (exists) return { error: "Ya tenés un contacto con ese email" };
+  if (exists) return { error: "Ya tienes un contacto con ese email" };
 
   let groupId: string | null = null;
   if (group?.newName !== undefined) {
@@ -85,7 +85,7 @@ export async function updateContact(id: string, input: ContactInput): Promise<Ac
   const clash = await prisma.contact.findFirst({
     where: { userId, email: parsed.data.email, NOT: { id } },
   });
-  if (clash) return { error: "Ya tenés un contacto con ese email" };
+  if (clash) return { error: "Ya tienes un contacto con ese email" };
   const result = await prisma.contact.updateMany({
     where: { id, userId },
     data: {
@@ -128,7 +128,7 @@ export async function importContacts(
   if (!userId) return { error: "No autenticado" };
   const { rows, invalid } = parseContactsText(text, options.includesLanguage);
   if (rows.length === 0) return { error: "No encontré ningún email válido" };
-  if (rows.length > MAX_IMPORT_ROWS) return { error: `Importá hasta ${MAX_IMPORT_ROWS} contactos por vez` };
+  if (rows.length > MAX_IMPORT_ROWS) return { error: `Importa hasta ${MAX_IMPORT_ROWS} contactos por vez` };
 
   let groupId: string | null = null;
   if (options.group?.newName !== undefined) {

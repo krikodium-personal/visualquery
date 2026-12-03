@@ -31,11 +31,11 @@ export function SurveyStatusPill({ surveyId, status, className }: { surveyId: st
       } catch (error) {
         const emptySurvey =
           error instanceof Error &&
-          error.message.includes("Agregá al menos una pregunta");
+          error.message.includes("Agrega al menos una pregunta");
         toast.error(
           emptySurvey
-            ? "Agregá al menos una pregunta antes de abrir la encuesta"
-            : "No se pudo cambiar el estado. Intentá de nuevo.",
+            ? "Agrega al menos una pregunta antes de abrir la encuesta"
+            : "No se pudo cambiar el estado. Intenta de nuevo.",
         );
       }
     });
@@ -49,7 +49,7 @@ export function SurveyStatusPill({ surveyId, status, className }: { surveyId: st
       <DialogContent showCloseButton={!pending}>
         <DialogHeader>
           <DialogTitle>Cambiar estado</DialogTitle>
-          <DialogDescription>Elegí el estado de la encuesta. Se guarda al seleccionarlo.</DialogDescription>
+          <DialogDescription>Elige el estado de la encuesta. Se guarda al seleccionarlo.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2" aria-busy={pending}>
           {STATES.map((state) => (

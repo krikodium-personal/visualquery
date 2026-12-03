@@ -118,7 +118,7 @@ export function CollectorList({
       <CardContent className="flex flex-col gap-3">
         <p className="text-sm text-muted-foreground">
           Cada recopilador tiene su propio link, contraseña, límite y fecha de corte, y cuenta sus
-          propias respuestas. Creá uno por canal (por ejemplo Instagram, mail o un evento) para ver
+          propias respuestas. Crea uno por canal (por ejemplo Instagram, mail o un evento) para ver
           de dónde llegan.
           {!surveyOpen ? " Mientras la encuesta no esté abierta, ningún link acepta respuestas." : ""}
         </p>
@@ -219,7 +219,7 @@ export function CollectorList({
             </DialogTitle>
             <DialogDescription>
               {nameDialog?.mode === "rename"
-                ? "El nombre solo lo ves vos."
+                ? "El nombre solo lo ves tú."
                 : "Se crea un link web nuevo, con sus propios ajustes."}
             </DialogDescription>
           </DialogHeader>

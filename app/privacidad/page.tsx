@@ -14,7 +14,7 @@ const PROVIDERS = [
   ["Neon (sobre AWS)", "Base de datos con cuentas, encuestas, respuestas y contactos.", "EE. UU. (Ohio, us-east-2)"],
   ["Resend", "Envío de correos de las automatizaciones y avisos.", "EE. UU."],
   ["Anthropic", "Modelo de IA para crear encuestas y para las automatizaciones con IA.", "EE. UU."],
-  ["Google (Tag Manager)", "Medición del uso, solo si aceptás las cookies de medición.", "EE. UU. / UE"],
+  ["Google (Tag Manager)", "Medición del uso, solo si aceptas las cookies de medición.", "EE. UU. / UE"],
 ];
 
 const RETENTION = [
@@ -45,9 +45,9 @@ export default function PrivacyPage() {
           Para los datos de tu cuenta, Questella es el <strong>responsable</strong> del tratamiento.
         </li>
         <li>
-          Para las respuestas y los contactos que cargás en tus encuestas, vos sos el responsable y Questella actúa como{" "}
-          <strong>encargado</strong>: los trata solo para prestarte el servicio y siguiendo tus instrucciones. Si necesitás un
-          acuerdo de tratamiento de datos (DPA), escribinos.
+          Para las respuestas y los contactos que cargas en tus encuestas, tú eres el responsable y Questella actúa como{" "}
+          <strong>encargado</strong>: los trata solo para prestarte el servicio y siguiendo tus instrucciones. Si necesitas un
+          acuerdo de tratamiento de datos (DPA), escríbenos.
         </li>
       </ul>
 
@@ -55,18 +55,18 @@ export default function PrivacyPage() {
       <ul className="list-disc space-y-1 pl-5">
         <li>
           <strong>Cuenta:</strong> correo, nombre, contraseña (la guardamos cifrada con hash, nunca en texto legible), plan y
-          preferencias de avisos. Si entrás con Google, recibimos tu correo y tu nombre desde Google.
+          preferencias de avisos. Si entras con Google, recibimos tu correo y tu nombre desde Google.
         </li>
         <li>
-          <strong>Contenido que creás:</strong> encuestas, preguntas, enlaces de recolección, comentarios, automatizaciones y
-          los contactos que importás (correo, nombre, idioma y campos personalizados).
+          <strong>Contenido que creas:</strong> encuestas, preguntas, enlaces de recolección, comentarios, automatizaciones y
+          los contactos que importas (correo, nombre, idioma y campos personalizados).
         </li>
         <li>
           <strong>Respuestas a encuestas:</strong> las respuestas, la fecha de inicio y de fin, el enlace por el que llegó la
           persona y las variables que el enlace incluya. No guardamos la dirección IP en la respuesta.
         </li>
         <li>
-          <strong>Uso de la IA:</strong> el texto que escribís para generar una encuesta y el consumo de créditos.
+          <strong>Uso de la IA:</strong> el texto que escribes para generar una encuesta y el consumo de créditos.
         </li>
         <li>
           <strong>Datos técnicos:</strong> Cloudflare registra direcciones IP y datos del navegador para seguridad y
@@ -97,11 +97,11 @@ export default function PrivacyPage() {
       <h2 className={legalH2}>4. Inteligencia artificial</h2>
       <ul className="list-disc space-y-1 pl-5">
         <li>
-          Cuando generás una encuesta con IA, enviamos a Anthropic el texto que escribís. No incluyas datos personales en esa
+          Cuando generas una encuesta con IA, enviamos a Anthropic el texto que escribes. No incluyas datos personales en esa
           descripción.
         </li>
         <li>
-          Si activás una automatización con objetivo de IA (por ejemplo, resumir una respuesta), se envía a Anthropic el
+          Si activas una automatización con objetivo de IA (por ejemplo, resumir una respuesta), se envía a Anthropic el
           contenido de esa respuesta para generar el resultado.
         </li>
         <li>
@@ -124,14 +124,14 @@ export default function PrivacyPage() {
 
       <h2 className={legalH2}>7. Tus derechos</h2>
       <p>
-        Podés pedir acceso, rectificación, supresión, limitación, portabilidad y oposición, y retirar un consentimiento cuando
-        quieras sin afectar lo anterior. Podés borrar tu cuenta desde la plataforma: se eliminan tus encuestas, respuestas y
-        contactos. Para cualquier otro pedido escribinos a <strong>info@questella.net</strong>; respondemos en un plazo de{" "}
-        <strong>[COMPLETAR: plazo, por ejemplo 30 días]</strong> y antes verificamos tu identidad. Si no quedás conforme,
-        podés reclamar ante la autoridad de protección de datos de tu país.
+        Puedes pedir acceso, rectificación, supresión, limitación, portabilidad y oposición, y retirar un consentimiento cuando
+        quieras sin afectar lo anterior. Puedes borrar tu cuenta desde la plataforma: se eliminan tus encuestas, respuestas y
+        contactos. Para cualquier otro pedido escríbenos a <strong>info@questella.net</strong>; respondemos en un plazo de{" "}
+        <strong>[COMPLETAR: plazo, por ejemplo 30 días]</strong> y antes verificamos tu identidad. Si no quedas conforme,
+        puedes reclamar ante la autoridad de protección de datos de tu país.
       </p>
       <p>
-        Si sos una persona que respondió una encuesta, el responsable de tus datos es quien te la envió; dirigí tu pedido a esa
+        Si eres una persona que respondió una encuesta, el responsable de tus datos es quien te la envió; dirige tu pedido a esa
         organización.
       </p>
 

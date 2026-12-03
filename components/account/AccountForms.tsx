@@ -129,7 +129,7 @@ export function ResponseAlertsToggle({ initial }: { initial: boolean }) {
       <div>
         <p className="text-sm font-medium">Alertas de respuestas</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          Recibí avisos en el centro de notificaciones cuando lleguen nuevas respuestas a tus
+          Recibe avisos en el centro de notificaciones cuando lleguen nuevas respuestas a tus
           encuestas. Los avisos de límite alcanzado se envían siempre.
         </p>
       </div>
@@ -160,7 +160,7 @@ export function DeleteAccount() {
             <DialogTitle>¿Eliminar tu cuenta?</DialogTitle>
             <DialogDescription>
               Se borran para siempre tu cuenta, todas tus encuestas y sus respuestas. Esta acción
-              no se puede deshacer. Escribí tu contraseña para confirmar.
+              no se puede deshacer. Escribe tu contraseña para confirmar.
             </DialogDescription>
           </DialogHeader>
           <Input

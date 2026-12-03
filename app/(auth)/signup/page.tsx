@@ -29,7 +29,7 @@ export default function SignupPage() {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>Crear cuenta</CardTitle>
-          <CardDescription>Empezá a armar encuestas visuales.</CardDescription>
+          <CardDescription>Empieza a armar encuestas visuales.</CardDescription>
         </CardHeader>
         <CardContent>
           <OAuthButtons verb="Registrarme" />
@@ -59,9 +59,9 @@ export default function SignupPage() {
             </Button>
           </form>
           <p className="mt-4 text-center text-sm text-muted-foreground">
-            ¿Ya tenés cuenta?{" "}
+            ¿Ya tienes cuenta?{" "}
             <Link href="/login" className="underline underline-offset-4">
-              Ingresá
+              Ingresa
             </Link>
           </p>
         </CardContent>
