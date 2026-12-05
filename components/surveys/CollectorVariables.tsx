@@ -11,6 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useConfirmDelete } from "@/components/ui/confirm-delete";
+import { HelpHint } from "@/components/ui/help-hint";
 
 /** Custom variables of one collector: URL parameters of its link saved with each response. */
 export function CollectorVariables({
@@ -97,7 +98,14 @@ export function CollectorVariables({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`var-label-${index}`}>Etiqueta (opcional)</Label>
+                <div className="flex items-center gap-1.5">
+                  <Label htmlFor={`var-label-${index}`}>Etiqueta (opcional)</Label>
+                  <HelpHint label="¿Qué es la etiqueta?">
+                    Un nombre legible para mostrar esta variable en el análisis, en los filtros y en las respuestas
+                    individuales (por ejemplo, «Campaña» en lugar de «campania»). Si la dejas vacía se usa el nombre. El
+                    CSV usa siempre el nombre.
+                  </HelpHint>
+                </div>
                 <Input
                   id={`var-label-${index}`}
                   value={variable.label}
@@ -108,7 +116,14 @@ export function CollectorVariables({
                 />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`var-value-${index}`}>Valor (opcional)</Label>
+                <div className="flex items-center gap-1.5">
+                  <Label htmlFor={`var-value-${index}`}>Valor (opcional)</Label>
+                  <HelpHint label="¿Qué es el valor?">
+                    Lo que viaja en el link de este recopilador. Si escribes «mail1» en la variable «campania», el link
+                    queda …?campania=mail1 y cada respuesta que llegue por él se guarda con «mail1». Si lo dejas vacío,
+                    el link no incluye la variable y puedes agregarla a mano.
+                  </HelpHint>
+                </div>
                 <Input
                   id={`var-value-${index}`}
                   value={variable.value}
