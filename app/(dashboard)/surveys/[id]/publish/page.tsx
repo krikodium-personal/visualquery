@@ -46,7 +46,7 @@ export default async function SurveyPublishPage({
   const proto = headerList.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-6 py-8">
+    <div className="mx-auto w-full max-w-6xl px-6 py-8">
       <PublishPanel
         surveyId={survey.id}
         status={survey.status}
