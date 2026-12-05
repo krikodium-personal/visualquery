@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useUnsavedGuard } from "@/components/surveys/UnsavedChanges";
 import { toast } from "sonner";
 import { LockNotice, usePlan } from "@/components/account/PlanProvider";
 import { Button } from "@/components/ui/button";
@@ -96,6 +97,9 @@ export function DesignForm({
   const [mobileTab, setMobileTab] = useState<"edit" | "preview">("edit");
   const [previewScreen, setPreviewScreen] = useState<PreviewScreen>("cover");
   const [isPending, startTransition] = useTransition();
+  // Snapshot of what is stored, to know when there are unsaved changes.
+  const [saved, setSaved] = useState(() => JSON.stringify(initial));
+  const dirty = JSON.stringify(values) !== saved;
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -114,8 +118,7 @@ export function DesignForm({
     }));
   };
 
-  const handleSave = () =>
-    startTransition(async () => {
+  const save = async (): Promise<boolean> => {
       try {
         await updateSurveyDesign(surveyId, {
           title: values.title,
@@ -144,11 +147,18 @@ export function DesignForm({
           thankYouImageUrl: values.thankYouImageUrl ?? "",
           thankYouImageMode: values.thankYouImageMode,
         });
+        setSaved(JSON.stringify(values));
         toast.success("Diseño guardado");
+        return true;
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "No se pudo guardar el diseño");
+        return false;
       }
-    });
+  };
+
+  const handleSave = () => startTransition(async () => void (await save()));
+
+  useUnsavedGuard(dirty, save);
 
   return (
     <div className="flex flex-col gap-4">

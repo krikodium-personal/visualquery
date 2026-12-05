@@ -3,6 +3,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useGuardedNavigate } from "@/components/surveys/UnsavedChanges";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -30,6 +31,7 @@ function isStepActive(pathname: string, href: string) {
 
 export function SurveySteps({ surveyId }: { surveyId: string }) {
   const pathname = usePathname();
+  const navigate = useGuardedNavigate();
 
   return (
     <Breadcrumb>
@@ -61,6 +63,11 @@ export function SurveySteps({ surveyId }: { surveyId: string }) {
                 ) : (
                   <Link
                     href={href}
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                      event.preventDefault();
+                      navigate(href);
+                    }}
                     className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
                   >
                     {badge}

@@ -7,8 +7,17 @@ import { Button } from "@/components/ui/button";
 import { SurveyStatusPill } from "@/components/surveys/SurveyStatusPill";
 import { SurveySteps } from "@/components/surveys/SurveySteps";
 import { DeleteSurveyButton } from "@/components/surveys/DeleteSurveyButton";
+import { UnsavedChangesProvider, useGuardedNavigate } from "@/components/surveys/UnsavedChanges";
 
-export function SurveyEditorChrome({
+export function SurveyEditorChrome(props: Parameters<typeof EditorChrome>[0]) {
+  return (
+    <UnsavedChangesProvider>
+      <EditorChrome {...props} />
+    </UnsavedChangesProvider>
+  );
+}
+
+function EditorChrome({
   surveyId,
   title,
   status,
@@ -20,6 +29,7 @@ export function SurveyEditorChrome({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const navigate = useGuardedNavigate();
   const isPreview = pathname.replace(/\/$/, "").endsWith("/preview");
 
   if (isPreview) {
@@ -34,7 +44,16 @@ export function SurveyEditorChrome({
             size="icon-sm"
             variant="ghost"
             nativeButton={false}
-            render={<Link href="/dashboard" />}
+            render={
+              <Link
+                href="/dashboard"
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                  event.preventDefault();
+                  navigate("/dashboard");
+                }}
+              />
+            }
           >
             <ArrowLeft className="size-4" />
           </Button>

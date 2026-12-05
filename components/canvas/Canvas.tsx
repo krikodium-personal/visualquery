@@ -67,6 +67,7 @@ function branchOptionsOf(options: QuestionOption[]): QuestionOption[] {
   return [...options, ...ratingSplitBranches(options)];
 }
 import { applyCanvasChanges } from "@/actions/canvas";
+import { useUnsavedGuard } from "@/components/surveys/UnsavedChanges";
 
 const CANVAS_PREVIEW_OPEN_KEY = "vq-canvas-preview-open";
 
@@ -876,13 +877,17 @@ export function Canvas({
     [dialog, commitGraph, persistGraph, centerViewportOnQuestion, surveyId],
   );
 
-  const handleApply = useCallback(async () => {
+  const handleApply = useCallback(async (): Promise<boolean> => {
     try {
       await persistGraph(undefined, undefined, { successToast: "Cambios aplicados" });
+      return true;
     } catch {
       /* toast already shown in persistGraph */
+      return false;
     }
   }, [persistGraph]);
+
+  useUnsavedGuard(dirty, handleApply);
 
   const codes = useMemo(
     () =>
@@ -1531,7 +1536,7 @@ export function Canvas({
               <Eye className="size-4" />
               {previewOpen ? "Ocultar previa" : "Vista previa"}
             </Button>
-            <Button size="sm" onClick={handleApply} disabled={!dirty || applying}>
+            <Button size="sm" onClick={() => void handleApply()} disabled={!dirty || applying}>
               <Save className="size-4" />
               {applying ? "Guardando..." : dirty ? "Guardar posiciones" : "Guardado"}
             </Button>
