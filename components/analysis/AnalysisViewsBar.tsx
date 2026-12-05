@@ -5,6 +5,7 @@ import { Bookmark, Check, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useConfirmDelete } from "@/components/ui/confirm-delete";
 import type { AnalysisRulesState } from "@/lib/analysis-rules";
 import { createAnalysisView, type AnalysisView } from "@/lib/analysis-views";
 import { saveAnalysisViews } from "@/actions/analysis-views";
@@ -24,6 +25,7 @@ export function AnalysisViewsBar({
   onViewsChange: (views: AnalysisView[]) => void;
   onApplyView: (view: AnalysisView) => void;
 }) {
+  const { confirm, dialog } = useConfirmDelete();
   const [name, setName] = useState("");
   const [isPending, startTransition] = useTransition();
 
@@ -50,7 +52,8 @@ export function AnalysisViewsBar({
     toast.success("Vista guardada");
   }
 
-  function handleDelete(id: string) {
+  async function handleDelete(id: string, name: string) {
+    if (!(await confirm({ title: `¿Eliminar la vista «${name}»?`, description: "Esta acción no se puede deshacer." }))) return;
     persist(views.filter((view) => view.id !== id));
     toast.success("Vista eliminada");
   }
@@ -86,7 +89,7 @@ export function AnalysisViewsBar({
                   type="button"
                   aria-label={`Eliminar vista ${view.name}`}
                   className="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-destructive"
-                  onClick={() => handleDelete(view.id)}
+                  onClick={() => void handleDelete(view.id, view.name)}
                 >
                   <Trash2 className="size-3" />
                 </button>
@@ -115,6 +118,7 @@ export function AnalysisViewsBar({
           Guardar vista actual
         </Button>
       </div>
+      {dialog}
     </div>
   );
 }

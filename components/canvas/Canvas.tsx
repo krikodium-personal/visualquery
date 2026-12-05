@@ -68,6 +68,7 @@ function branchOptionsOf(options: QuestionOption[]): QuestionOption[] {
 }
 import { applyCanvasChanges } from "@/actions/canvas";
 import { useUnsavedGuard } from "@/components/surveys/UnsavedChanges";
+import { useConfirmDelete } from "@/components/ui/confirm-delete";
 
 const CANVAS_PREVIEW_OPEN_KEY = "vq-canvas-preview-open";
 
@@ -305,6 +306,7 @@ export function Canvas({
     showRequiredAsterisk: optionsState.showRequiredAsterisk,
   };
   const [dialog, setDialog] = useState<DialogState | null>(null);
+  const { confirm: confirmAction, dialog: confirmActionDialog } = useConfirmDelete();
   const [dirty, setDirty] = useState(false);
   const [applying, setApplying] = useState(false);
   // Starts closed on server and client alike; the saved choice is restored after
@@ -1093,7 +1095,8 @@ export function Canvas({
     });
   }
 
-  function handleUngroup(id: string) {
+  async function handleUngroup(id: string) {
+    if (!(await confirmAction({ title: "¿Desagrupar estas preguntas?", description: "Se elimina el grupo; las preguntas se mantienen.", confirmLabel: "Desagrupar" }))) return;
     setGroups((current) => current.filter((g) => g.id !== id));
     setMembership((current) => Object.fromEntries(Object.entries(current).filter(([, g]) => g !== id)));
     void deleteQuestionGroup(surveyId, id).then((result) => {
@@ -1194,7 +1197,7 @@ export function Canvas({
           highlight: group.id === dropGroupId,
           leaving: leaving?.groupId === group.id && leaving.outside,
           onRename: (name: string) => handleRenameGroup(group.id, name),
-          onUngroup: () => handleUngroup(group.id),
+          onUngroup: () => void handleUngroup(group.id),
         },
       });
     }
@@ -1459,6 +1462,21 @@ export function Canvas({
           onEdgesChange={onEdgesChange}
           onConnect={onConnect}
           onReconnect={onReconnect}
+          onBeforeDelete={async ({ nodes: nodesToDelete, edges: edgesToDelete }) => {
+            // Deleting with the keyboard also asks first: a question goes through its own dialog,
+            // and connections get a confirmation here.
+            const cards = nodesToDelete.filter((node) => !node.id.startsWith(GROUP_ID_PREFIX));
+            if (cards.length > 0) {
+              if (cards.length === 1) handleDeleteQuestion(cards[0].id);
+              return false;
+            }
+            if (edgesToDelete.length === 0) return false;
+            const ok = await confirmAction({
+              title: edgesToDelete.length === 1 ? "¿Eliminar esta conexión?" : `¿Eliminar ${edgesToDelete.length} conexiones?`,
+              description: "Las respuestas dejan de llevar a esa pregunta.",
+            });
+            return ok ? { nodes: [], edges: edgesToDelete } : false;
+          }}
           onInit={(instance) => {
             flowRef.current = instance;
           }}
@@ -1646,6 +1664,7 @@ export function Canvas({
               : undefined
           }
         />
+        {confirmActionDialog}
         <Dialog open={deleteTarget !== undefined} onOpenChange={(o) => !o && setDeleteTargetId(null)}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>

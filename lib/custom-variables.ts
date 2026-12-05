@@ -9,6 +9,8 @@ export const customVariableSchema = z.object({
     .max(50, "El nombre admite hasta 50 caracteres")
     .regex(/^[A-Za-z0-9_-]+$/, "Usa letras, números, guion o guion bajo, sin espacios"),
   label: z.string().trim().max(250).optional(),
+  /** Fixed value this collector's link carries (…?name=value); empty means the link does not include it. */
+  value: z.string().trim().max(250).optional(),
 });
 
 export type CustomVariable = z.infer<typeof customVariableSchema>;
@@ -70,5 +72,19 @@ export function validateCustomVariables(variables: unknown): { error: string } |
   if (names.some((name) => RESERVED_VARIABLE_NAMES.includes(name))) {
     return { error: `«${RESERVED_VARIABLE_NAMES.join(", ")}» ya lo usa el link público` };
   }
-  return { variables: result.data.map((variable) => ({ name: variable.name, label: variable.label || undefined })) };
+  return {
+    variables: result.data.map((variable) => ({
+      name: variable.name,
+      label: variable.label || undefined,
+      value: variable.value || undefined,
+    })),
+  };
+}
+
+/** "?name=value&…" for the variables that have a value, or "" when none does. */
+export function variablesQuery(variables: CustomVariable[]): string {
+  const pairs = variables
+    .filter((variable) => variable.name.trim() !== "" && variable.value?.trim())
+    .map((variable) => `${encodeURIComponent(variable.name.trim())}=${encodeURIComponent(variable.value!.trim())}`);
+  return pairs.length > 0 ? `?${pairs.join("&")}` : "";
 }

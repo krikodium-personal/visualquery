@@ -20,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CollectorVariables } from "@/components/surveys/CollectorVariables";
-import type { CustomVariable } from "@/lib/custom-variables";
+import { variablesQuery, type CustomVariable } from "@/lib/custom-variables";
 
 export type CollectorDetailValues = {
   id: string;
@@ -78,12 +78,16 @@ export function CollectorDetail({
   const [disqualifyRedirectUrl, setDisqualifyRedirectUrl] = useState(collector.disqualifyRedirectUrl ?? "");
 
   const linkPrefix = `${origin}/s/`;
-  const embedSnippet = `<iframe src="${publicUrl}?embed=1" width="100%" height="720" style="border:0;border-radius:12px;max-width:640px;" title="Encuesta" loading="lazy"></iframe>`;
+  // The link people receive carries the variables that have a value; it follows them as they are edited.
+  const [liveVariables, setLiveVariables] = useState<CustomVariable[]>(collector.customVariables);
+  const query = variablesQuery(liveVariables);
+  const shareUrl = `${publicUrl}${query}`;
+  const embedSnippet = `<iframe src="${publicUrl}${query ? `${query}&` : "?"}embed=1" width="100%" height="720" style="border:0;border-radius:12px;max-width:640px;" title="Encuesta" loading="lazy"></iframe>`;
 
   // The QR is drawn in the browser, so the survey link never goes to a third party.
   useEffect(() => {
     let cancelled = false;
-    QRCode.toDataURL(publicUrl, { width: 640, margin: 2 })
+    QRCode.toDataURL(shareUrl, { width: 640, margin: 2 })
       .then((url) => {
         if (!cancelled) setQrDataUrl(url);
       })
@@ -93,14 +97,14 @@ export function CollectorDetail({
     return () => {
       cancelled = true;
     };
-  }, [publicUrl]);
+  }, [shareUrl]);
 
   const shareLinks = [
-    { label: "Correo", href: `mailto:?subject=${encodeURIComponent(surveyTitle)}&body=${encodeURIComponent(publicUrl)}` },
-    { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${surveyTitle} ${publicUrl}`)}` },
-    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(publicUrl)}` },
-    { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(publicUrl)}` },
-    { label: "X", href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(publicUrl)}&text=${encodeURIComponent(surveyTitle)}` },
+    { label: "Correo", href: `mailto:?subject=${encodeURIComponent(surveyTitle)}&body=${encodeURIComponent(shareUrl)}` },
+    { label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${surveyTitle} ${shareUrl}`)}` },
+    { label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}` },
+    { label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}` },
+    { label: "X", href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(surveyTitle)}` },
   ];
 
   const copy = async (text: string, message: string) => {
@@ -208,146 +212,7 @@ export function CollectorDetail({
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Link para compartir</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          {editingSlug ? (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center gap-2">
-                <span className="shrink-0 font-mono text-xs text-muted-foreground">{linkPrefix}</span>
-                <Input
-                  value={slugDraft}
-                  maxLength={100}
-                  className="font-mono text-xs"
-                  aria-label="Final del link"
-                  onChange={(event) => setSlugDraft(event.target.value.toLowerCase().replace(/\s/g, "-"))}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Letras sin tildes, números y guiones; de 3 a 100 caracteres. Al cambiarlo, el link
-                anterior deja de funcionar.
-              </p>
-              <div className="flex gap-2">
-                <Button size="sm" onClick={saveSlug} disabled={isPending}>
-                  Guardar
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setEditingSlug(false);
-                    setSlugDraft(slug);
-                  }}
-                >
-                  Cancelar
-                </Button>
-              </div>
-            </div>
-          ) : (
-            <div className="flex gap-2">
-              <Input readOnly value={publicUrl} className="font-mono text-xs" />
-              <Button variant="outline" size="icon" onClick={() => copy(publicUrl, "Link copiado")} aria-label="Copiar link">
-                <Copy className="size-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setEditingSlug(true)}
-                aria-label="Editar el final del link"
-              >
-                <Pencil className="size-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon"
-                nativeButton={false}
-                aria-label="Abrir encuesta"
-                render={<a href={`/s/${slug}`} target="_blank" rel="noreferrer" />}
-              >
-                <ExternalLink className="size-4" />
-              </Button>
-            </div>
-          )}
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">Compartir</p>
-            <div className="flex flex-wrap gap-2">
-              {shareLinks.map((item) => (
-                <Button
-                  key={item.label}
-                  variant="outline"
-                  size="sm"
-                  nativeButton={false}
-                  render={<a href={item.href} target="_blank" rel="noreferrer" />}
-                >
-                  {item.label}
-                </Button>
-              ))}
-            </div>
-          </div>
-          <div className={has("sharing") ? "flex flex-col items-start gap-2" : "pointer-events-none flex flex-col items-start gap-2 opacity-50"} inert={!has("sharing") || undefined}>
-            <p className="text-sm font-medium">Código QR</p>
-            {qrDataUrl ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={qrDataUrl}
-                alt="Código QR de la encuesta"
-                width={160}
-                height={160}
-                className="rounded-md border bg-white p-2"
-              />
-            ) : (
-              <div className="size-[160px] rounded-md border bg-muted/30" />
-            )}
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!qrDataUrl}
-                nativeButton={false}
-                render={<a href={qrDataUrl ?? "#"} download={`qr-${slug}.png`} />}
-              >
-                <Download className="size-4" /> Descargar PNG
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                Escanéalo para abrir el link público en el celular.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {!has("sharing") ? <LockNotice feature="sharing">Disponible en Pro. Con el plan Gratis compartes el enlace.</LockNotice> : null}
-      <Card inert={!has("sharing") || undefined} className={!has("sharing") ? "opacity-50" : undefined}>
-        <CardHeader>
-          <CardTitle className="text-base">Insertar en un sitio (embed)</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">
-            Copia este código en tu página web para mostrar la encuesta dentro de un iframe.
-          </p>
-          <textarea
-            readOnly
-            rows={4}
-            className="w-full rounded-md border bg-muted/30 p-3 font-mono text-xs leading-relaxed"
-            value={embedSnippet}
-          />
-          <div>
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
-              onClick={() => copy(embedSnippet, "Código embed copiado")}
-            >
-              <Copy className="size-3.5" />
-              Copiar código
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <CollectorVariables collectorId={collector.id} linkUrl={publicUrl} initial={collector.customVariables} />
+      <CollectorVariables collectorId={collector.id} linkUrl={publicUrl} initial={collector.customVariables} onChange={setLiveVariables} />
 
       <Card>
         <CardHeader>
@@ -429,6 +294,145 @@ export function CollectorDetail({
           <div>
             <Button onClick={saveOptions} disabled={isPending}>
               {isPending ? "Guardando..." : "Guardar opciones"}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Link para compartir</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          {editingSlug ? (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                <span className="shrink-0 font-mono text-xs text-muted-foreground">{linkPrefix}</span>
+                <Input
+                  value={slugDraft}
+                  maxLength={100}
+                  className="font-mono text-xs"
+                  aria-label="Final del link"
+                  onChange={(event) => setSlugDraft(event.target.value.toLowerCase().replace(/\s/g, "-"))}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Letras sin tildes, números y guiones; de 3 a 100 caracteres. Al cambiarlo, el link
+                anterior deja de funcionar.
+              </p>
+              <div className="flex gap-2">
+                <Button size="sm" onClick={saveSlug} disabled={isPending}>
+                  Guardar
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setEditingSlug(false);
+                    setSlugDraft(slug);
+                  }}
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex gap-2">
+              <Input readOnly value={shareUrl} className="font-mono text-xs" />
+              <Button variant="outline" size="icon" onClick={() => copy(shareUrl, "Link copiado")} aria-label="Copiar link">
+                <Copy className="size-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setEditingSlug(true)}
+                aria-label="Editar el final del link"
+              >
+                <Pencil className="size-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                nativeButton={false}
+                aria-label="Abrir encuesta"
+                render={<a href={`/s/${slug}${query}`} target="_blank" rel="noreferrer" />}
+              >
+                <ExternalLink className="size-4" />
+              </Button>
+            </div>
+          )}
+          <div className="flex flex-col gap-2">
+            <p className="text-sm font-medium">Compartir</p>
+            <div className="flex flex-wrap gap-2">
+              {shareLinks.map((item) => (
+                <Button
+                  key={item.label}
+                  variant="outline"
+                  size="sm"
+                  nativeButton={false}
+                  render={<a href={item.href} target="_blank" rel="noreferrer" />}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+          <div className={has("sharing") ? "flex flex-col items-start gap-2" : "pointer-events-none flex flex-col items-start gap-2 opacity-50"} inert={!has("sharing") || undefined}>
+            <p className="text-sm font-medium">Código QR</p>
+            {qrDataUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={qrDataUrl}
+                alt="Código QR de la encuesta"
+                width={160}
+                height={160}
+                className="rounded-md border bg-white p-2"
+              />
+            ) : (
+              <div className="size-[160px] rounded-md border bg-muted/30" />
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={!qrDataUrl}
+                nativeButton={false}
+                render={<a href={qrDataUrl ?? "#"} download={`qr-${slug}.png`} />}
+              >
+                <Download className="size-4" /> Descargar PNG
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                Escanéalo para abrir el link público en el celular.
+              </p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {!has("sharing") ? <LockNotice feature="sharing">Disponible en Pro. Con el plan Gratis compartes el enlace.</LockNotice> : null}
+      <Card inert={!has("sharing") || undefined} className={!has("sharing") ? "opacity-50" : undefined}>
+        <CardHeader>
+          <CardTitle className="text-base">Insertar en un sitio (embed)</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">
+            Copia este código en tu página web para mostrar la encuesta dentro de un iframe.
+          </p>
+          <textarea
+            readOnly
+            rows={4}
+            className="w-full rounded-md border bg-muted/30 p-3 font-mono text-xs leading-relaxed"
+            value={embedSnippet}
+          />
+          <div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={() => copy(embedSnippet, "Código embed copiado")}
+            >
+              <Copy className="size-3.5" />
+              Copiar código
             </Button>
           </div>
         </CardContent>

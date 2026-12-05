@@ -53,6 +53,7 @@ import {
 } from "@/lib/rating-options";
 import { questionMaxPoints, pointsLabel } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
+import { useConfirmDelete } from "@/components/ui/confirm-delete";
 import {
   DEFAULT_OTHER_ERROR,
   DEFAULT_OTHER_INVALID,
@@ -294,6 +295,7 @@ export function EditQuestionPanel({
   const [orderMode, setOrderMode] = useState("random");
   const [keepLastOption, setKeepLastOption] = useState(false);
   const [optionLogic, setOptionLogic] = useState<Record<string, string | null>>({});
+  const { confirm, dialog: confirmDialog } = useConfirmDelete();
   const [saving, setSaving] = useState(false);
   const [groupMode, setGroupMode] = useState<"same" | "new" | "none">("same");
   const [newGroupName, setNewGroupName] = useState("");
@@ -520,7 +522,10 @@ export function EditQuestionPanel({
     ]);
   };
 
-  const removeMatrixColumn = (columnValue: string) => {
+  const removeMatrixColumn = async (columnValue: string) => {
+    const column = options.find((option) => option.value === columnValue);
+    // An empty row has nothing to lose; anything with content asks first.
+    if (column?.label.trim() && !(await confirm({ title: `¿Eliminar la columna «${column.label}»?` }))) return;
     setOptions((previous) =>
       previous.filter(
         (option) => option.value !== columnValue && option.columnValue !== columnValue,
@@ -528,7 +533,9 @@ export function EditQuestionPanel({
     );
   };
 
-  const removeOption = (value: string) => {
+  const removeOption = async (value: string) => {
+    const target = options.find((option) => option.value === value);
+    if (target?.label.trim() && !(await confirm({ title: `¿Eliminar la opción «${target.label}»?` }))) return;
     setOptions((previous) => previous.filter((option) => option.value !== value));
     setOptionLogic((previous) => {
       const next = { ...previous };
@@ -723,6 +730,7 @@ export function EditQuestionPanel({
   };
 
   return (
+    <>
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
@@ -891,7 +899,7 @@ export function EditQuestionPanel({
                             variant="ghost"
                             size="icon"
                             aria-label="Eliminar columna"
-                            onClick={() => removeMatrixColumn(column.value)}
+                            onClick={() => void removeMatrixColumn(column.value)}
                             disabled={matrixColumns.length <= 1}
                           >
                             <X className="size-4" />
@@ -1557,6 +1565,8 @@ export function EditQuestionPanel({
         </form>
       </DialogContent>
     </Dialog>
+    {confirmDialog}
+    </>
   );
 }
 

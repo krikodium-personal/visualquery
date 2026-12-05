@@ -42,6 +42,7 @@ type Dialogs =
   | { kind: "import" }
   | { kind: "group"; group: Group | null }
   | { kind: "delete-contacts" }
+  | { kind: "delete-contact"; contact: ContactRow }
   | { kind: "delete-group"; group: Group }
   | null;
 
@@ -244,7 +245,7 @@ export function ContactsManager({ contacts, groups }: { contacts: ContactRow[]; 
         onSubmit={(input, id, group) =>
           run(() => (id ? updateContact(id, input) : createContact(input, group)), id ? "Contacto actualizado" : "Contacto agregado")
         }
-        onDelete={(id) => run(() => deleteContacts([id]), "Contacto eliminado")}
+        onDelete={() => dialog?.kind === "contact" && dialog.contact && setDialog({ kind: "delete-contact", contact: dialog.contact })}
       />
       ) : null}
       {dialog?.kind === "import" ? (
@@ -278,6 +279,18 @@ export function ContactsManager({ contacts, groups }: { contacts: ContactRow[]; 
         pending={pending}
         onClose={() => setDialog(null)}
         onConfirm={() => run(() => deleteContacts(selectedIds), "Contactos eliminados", () => setSelected(new Set()))}
+      />
+      <ConfirmDialog
+        open={dialog?.kind === "delete-contact"}
+        title={`¿Eliminar a ${dialog?.kind === "delete-contact" ? dialog.contact.email : "este contacto"}?`}
+        text="Se borra para siempre de todos tus grupos."
+        pending={pending}
+        onClose={() => setDialog(null)}
+        onConfirm={() => {
+          if (dialog?.kind !== "delete-contact") return;
+          const id = dialog.contact.id;
+          run(() => deleteContacts([id]), "Contacto eliminado");
+        }}
       />
       <ConfirmDialog
         open={dialog?.kind === "delete-group"}

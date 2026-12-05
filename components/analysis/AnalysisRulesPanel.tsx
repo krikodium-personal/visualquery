@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import type { AnalysisQuestion, CompletenessFilter } from "@/lib/analysis";
+import { useConfirmDelete } from "@/components/ui/confirm-delete";
 import {
   comparableQuestions,
   compareRuleLabel,
@@ -480,6 +481,7 @@ function ParameterRow({
   onDelete: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { confirm, dialog } = useConfirmDelete();
   return (
     <li className="flex items-center gap-2 px-3 py-2.5 hover:bg-muted/30">
       <button
@@ -531,9 +533,9 @@ function ParameterRow({
               <button
                 type="button"
                 className="block w-full px-3 py-1.5 text-left text-sm text-destructive hover:bg-muted"
-                onClick={() => {
+                onClick={async () => {
                   setMenuOpen(false);
-                  onDelete();
+                  if (await confirm({ title: `¿Eliminar «${kindLabel}»?`, description: detail || undefined })) onDelete();
                 }}
               >
                 Eliminar
@@ -542,6 +544,7 @@ function ParameterRow({
           </>
         ) : null}
       </div>
+      {dialog}
     </li>
   );
 }

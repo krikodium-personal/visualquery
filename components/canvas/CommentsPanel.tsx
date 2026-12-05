@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { addComment, deleteComment, editComment, setCommentResolved } from "@/actions/comments";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useConfirmDelete } from "@/components/ui/confirm-delete";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,6 +48,7 @@ export function CommentsPanel({
   currentUserId: string;
   onClose: () => void;
 }) {
+  const { confirm, dialog } = useConfirmDelete();
   const [filter, setFilter] = useState<string>(defaultQuestionId ?? ALL);
   const [draft, setDraft] = useState("");
   const [replyTo, setReplyTo] = useState<string | null>(null);
@@ -98,7 +100,8 @@ export function CommentsPanel({
     });
   }
 
-  function remove(id: string) {
+  async function remove(id: string) {
+    if (!(await confirm({ title: "¿Eliminar este comentario?", description: "Se eliminará también con sus respuestas. Esta acción no se puede deshacer." }))) return;
     run(() => deleteComment(surveyId, id), () =>
       onCommentsChange(comments.filter((c) => c.id !== id && c.parentId !== id)),
     );
@@ -138,7 +141,7 @@ export function CommentsPanel({
               {mine ? (
                 <DropdownMenuItem onClick={() => { setEditing(c.id); setEditDraft(c.body); }}>Editar</DropdownMenuItem>
               ) : null}
-              <DropdownMenuItem variant="destructive" onClick={() => remove(c.id)}>Eliminar</DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => void remove(c.id)}>Eliminar</DropdownMenuItem>
               {isRoot ? (
                 <DropdownMenuItem onClick={() => resolve(c)}>{c.resolved ? "Reabrir" : "Resolver"}</DropdownMenuItem>
               ) : null}
@@ -265,6 +268,7 @@ export function CommentsPanel({
           </ul>
         )}
       </div>
+      {dialog}
     </aside>
   );
 }

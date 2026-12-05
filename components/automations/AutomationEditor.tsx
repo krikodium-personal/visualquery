@@ -17,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { AI_GOAL_LABELS, RECURRENCE_LABELS, RUN_STATUS_LABELS, STATUS_LABELS, STEP_LABELS, TRIGGER_LABELS, formatDelay } from "@/lib/automations/labels";
 import { COMING_SOON_INTEGRATIONS, INTEGRATIONS, INTEGRATION_IDS, activationProblems, type IntegrationId, type LogEntry, type Step, type StepType, type Trigger } from "@/lib/automations/types";
 import { cn } from "@/lib/utils";
+import { useConfirmDelete } from "@/components/ui/confirm-delete";
 
 export type EditorData = {
   id: string;
@@ -110,6 +111,7 @@ export function AutomationEditor({ data }: { data: EditorData }) {
   const [trigger, setTrigger] = useState<Trigger>(data.trigger);
   const [steps, setSteps] = useState<Step[]>(data.steps);
   const [saved, setSaved] = useState(() => JSON.stringify([data.name, data.trigger, data.steps]));
+  const { confirm, dialog: confirmDialog } = useConfirmDelete();
   const [selected, setSelected] = useState<string>("trigger");
   const [tab, setTab] = useState<"flow" | "history">("flow");
   const [pending, startTransition] = useTransition();
@@ -278,13 +280,14 @@ export function AutomationEditor({ data }: { data: EditorData }) {
                 )}
               </>
             ) : selectedStep ? (
-              <StepPanel step={selectedStep} trigger={trigger} groupOptions={groupOptions} hasAiBefore={steps.slice(0, steps.findIndex((s) => s.id === selectedStep.id)).some((s) => s.type === "ai")} onPatch={(patch) => patchStep(selectedStep.id, patch)} onMove={(d) => moveStep(selectedStep.id, d)} onDelete={() => { setSteps((all) => all.filter((s) => s.id !== selectedStep.id)); setSelected("trigger"); }} />
+              <StepPanel step={selectedStep} trigger={trigger} groupOptions={groupOptions} hasAiBefore={steps.slice(0, steps.findIndex((s) => s.id === selectedStep.id)).some((s) => s.type === "ai")} onPatch={(patch) => patchStep(selectedStep.id, patch)} onMove={(d) => moveStep(selectedStep.id, d)} onDelete={async () => { if (!(await confirm({ title: "¿Eliminar este paso?", description: "Se pierde su configuración cuando guardes la automatización." }))) return; setSteps((all) => all.filter((s) => s.id !== selectedStep.id)); setSelected("trigger"); }} />
             ) : (
               <p className="text-sm text-muted-foreground">Elige un paso para editarlo.</p>
             )}
           </aside>
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }
