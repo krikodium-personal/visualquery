@@ -124,6 +124,11 @@
   body {
     @apply bg-background text-foreground;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   html {
     @apply font-sans;
   }
