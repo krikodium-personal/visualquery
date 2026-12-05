@@ -236,6 +236,9 @@ model Collector {
   disqualifyMessage     String?
   disqualifyRedirectUrl String?
 
+  // URL parameters this link captures with each response: [{ name, label? }].
+  customVariables Json @default("[]")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

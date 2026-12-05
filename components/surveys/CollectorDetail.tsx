@@ -19,6 +19,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { CollectorVariables } from "@/components/surveys/CollectorVariables";
+import type { CustomVariable } from "@/lib/custom-variables";
 
 export type CollectorDetailValues = {
   id: string;
@@ -32,6 +34,7 @@ export type CollectorDetailValues = {
   endRedirectUrl: string | null;
   disqualifyMessage: string | null;
   disqualifyRedirectUrl: string | null;
+  customVariables: CustomVariable[];
 };
 
 function toDatetimeLocal(iso: string | null): string {
@@ -343,6 +346,8 @@ export function CollectorDetail({
           </div>
         </CardContent>
       </Card>
+
+      <CollectorVariables collectorId={collector.id} linkUrl={publicUrl} initial={collector.customVariables} />
 
       <Card>
         <CardHeader>

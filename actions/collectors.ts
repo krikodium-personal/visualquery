@@ -11,6 +11,7 @@ import {
   type CollectorOptionsInput,
 } from "@/lib/share-options";
 import { slugify } from "@/lib/slug";
+import { validateCustomVariables, type CustomVariable } from "@/lib/custom-variables";
 import { featureError, getUserLimits } from "@/lib/entitlements";
 import { PLAN_NAMES } from "@/lib/plans";
 
@@ -107,6 +108,7 @@ export async function duplicateCollector(collectorId: string): Promise<ActionRes
       endRedirectUrl: collector.endRedirectUrl,
       disqualifyMessage: collector.disqualifyMessage,
       disqualifyRedirectUrl: collector.disqualifyRedirectUrl,
+      customVariables: collector.customVariables ?? [],
     },
   });
   revalidatePath(`/surveys/${collector.surveyId}/publish`);
@@ -180,5 +182,24 @@ export async function updateCollectorOptions(
     },
   });
   refresh(collector.surveyId, collector.slug);
+  return {};
+}
+
+/** URL parameters this link captures with each response (SurveyMonkey "Variables personalizadas"). */
+export async function updateCollectorVariables(
+  collectorId: string,
+  variables: CustomVariable[],
+): Promise<ActionResult> {
+  const collector = await ownCollector(collectorId);
+  if (!collector) return { error: "Recopilador no encontrado" };
+  const locked = await featureError(await requireUserId(), "customVariables");
+  if (locked) return { error: locked };
+  const checked = validateCustomVariables(variables);
+  if ("error" in checked) return { error: checked.error };
+
+  await prisma.collector.update({ where: { id: collectorId }, data: { customVariables: checked.variables } });
+  refresh(collector.surveyId, collector.slug);
+  revalidatePath(`/surveys/${collector.surveyId}/publish/${collectorId}`);
+  revalidatePath(`/surveys/${collector.surveyId}/results`);
   return {};
 }

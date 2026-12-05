@@ -26,7 +26,8 @@ async function assertCollectorAcceptingResponses(collectorId: string) {
       status: true,
       cutoffAt: true,
       responseLimit: true,
-      survey: { select: { status: true, customVariables: true, ownerId: true } },
+      customVariables: true,
+      survey: { select: { status: true, ownerId: true } },
       _count: { select: { responses: true } },
     },
   });
@@ -48,8 +49,8 @@ export async function startResponse(
   variables: Record<string, string> = {},
 ): Promise<string> {
   const collector = await assertCollectorAcceptingResponses(collectorId);
-  // Only the variables the survey defines are stored, whatever the client sends.
-  const definitions = parseCustomVariables(collector.survey.customVariables);
+  // Only the variables this collector defines are stored, whatever the client sends.
+  const definitions = parseCustomVariables(collector.customVariables);
   const allowed = new Set(definitions.map((definition) => definition.name));
   const clean: Record<string, string> = {};
   for (const [name, value] of Object.entries(variables)) {

@@ -46,3 +46,29 @@ export function pickVariableValues(
   }
   return result;
 }
+
+/** Variables of several collectors merged by name (the first definition of a name wins). */
+export function mergeCustomVariables(lists: unknown[]): CustomVariable[] {
+  const merged = new Map<string, CustomVariable>();
+  for (const list of lists) {
+    for (const variable of parseCustomVariables(list)) {
+      if (!merged.has(variable.name)) merged.set(variable.name, variable);
+    }
+  }
+  return [...merged.values()];
+}
+
+/** Validates a variable list typed by the user; returns an error message or the clean list. */
+export function validateCustomVariables(variables: unknown): { error: string } | { variables: CustomVariable[] } {
+  const result = z
+    .array(customVariableSchema)
+    .max(MAX_CUSTOM_VARIABLES, `Hasta ${MAX_CUSTOM_VARIABLES} variables`)
+    .safeParse(variables);
+  if (!result.success) return { error: result.error.issues[0].message };
+  const names = result.data.map((variable) => variable.name.toLowerCase());
+  if (new Set(names).size !== names.length) return { error: "Hay nombres de variable repetidos" };
+  if (names.some((name) => RESERVED_VARIABLE_NAMES.includes(name))) {
+    return { error: `«${RESERVED_VARIABLE_NAMES.join(", ")}» ya lo usa el link público` };
+  }
+  return { variables: result.data.map((variable) => ({ name: variable.name, label: variable.label || undefined })) };
+}

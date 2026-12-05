@@ -20,13 +20,7 @@ async function surveyLimitError(ownerId: string): Promise<string | null> {
     ? `El plan ${PLAN_NAMES[plan]} permite hasta ${limits.surveys} encuestas. Pasa a Pro para crear más.`
     : null;
 }
-import {
-  customVariableSchema,
-  parseCustomVariables,
-  MAX_CUSTOM_VARIABLES,
-  RESERVED_VARIABLE_NAMES,
-  type CustomVariable,
-} from "@/lib/custom-variables";
+import { mergeCustomVariables } from "@/lib/custom-variables";
 
 async function requireUserId(): Promise<string> {
   const session = await auth();
@@ -131,46 +125,6 @@ export async function updateSharingOptions(
   return {};
 }
 
-/** URL parameters captured with each response (SurveyMonkey "Variables personalizadas"). */
-export async function updateCustomVariables(
-  surveyId: string,
-  variables: CustomVariable[],
-): Promise<ActionResult> {
-  const ownerId = await requireUserId();
-  const variablesLocked = await featureError(ownerId, "customVariables");
-  if (variablesLocked) return { error: variablesLocked };
-  const result = z
-    .array(customVariableSchema)
-    .max(MAX_CUSTOM_VARIABLES, `Hasta ${MAX_CUSTOM_VARIABLES} variables`)
-    .safeParse(variables);
-  if (!result.success) return { error: result.error.issues[0].message };
-  const parsed = result.data;
-
-  const names = parsed.map((variable) => variable.name.toLowerCase());
-  if (new Set(names).size !== names.length) return { error: "Hay nombres de variable repetidos" };
-  if (names.some((name) => RESERVED_VARIABLE_NAMES.includes(name))) {
-    return { error: `«${RESERVED_VARIABLE_NAMES.join(", ")}» ya lo usa el link público` };
-  }
-
-  const survey = await prisma.survey.findFirst({ where: { id: surveyId, ownerId }, select: { id: true } });
-  if (!survey) return { error: "Encuesta no encontrada" };
-
-  await prisma.survey.update({
-    where: { id: surveyId, ownerId },
-    data: {
-      customVariables: parsed.map((variable) => ({
-        name: variable.name,
-        label: variable.label || undefined,
-      })),
-    },
-  });
-
-  revalidatePath(`/surveys/${surveyId}/publish`);
-  revalidatePath(`/surveys/${surveyId}/results`);
-  await revalidateCollectorPages(surveyId);
-  return {};
-}
-
 /** SurveyMonkey-style “Hacer una copia”: clone survey + questions + edges (no responses). */
 export async function duplicateSurvey(surveyId: string): Promise<string> {
   const ownerId = await requireUserId();
@@ -180,6 +134,7 @@ export async function duplicateSurvey(surveyId: string): Promise<string> {
       questions: { orderBy: { createdAt: "asc" } },
       edges: true,
       questionGroups: true,
+      collectors: { select: { customVariables: true } },
     },
   });
   if (!survey) throw new Error("Encuesta no encontrada");
@@ -195,6 +150,9 @@ export async function duplicateSurvey(surveyId: string): Promise<string> {
     questions,
     edges,
     questionGroups,
+    collectors: sourceCollectors,
+    // Variables now live on each collector; this survey-level column is no longer used.
+    customVariables: _customVariables,
     ...design
   } = survey;
 
@@ -207,11 +165,13 @@ export async function duplicateSurvey(surveyId: string): Promise<string> {
       slug: copySlug,
       status: "draft",
       analysisViews: [],
-      collectors: { create: { name: "Enlace web 1", slug: copySlug } },
-      customVariables: parseCustomVariables(survey.customVariables).map((variable) => ({
-        name: variable.name,
-        label: variable.label || undefined,
-      })),
+      collectors: {
+        create: {
+          name: "Enlace web 1",
+          slug: copySlug,
+          customVariables: mergeCustomVariables(sourceCollectors.map((collector) => collector.customVariables)),
+        },
+      },
     },
   });
 

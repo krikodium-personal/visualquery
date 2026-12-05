@@ -2,7 +2,6 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { parseCustomVariables } from "@/lib/custom-variables";
 import { PublishPanel } from "@/components/surveys/PublishPanel";
 
 export default async function SurveyPublishPage({
@@ -18,7 +17,6 @@ export default async function SurveyPublishPage({
     select: {
       id: true,
       status: true,
-      customVariables: true,
       title: true,
       shareTitle: true,
       shareDescription: true,
@@ -61,7 +59,6 @@ export default async function SurveyPublishPage({
           responseLimit: collector.responseLimit,
           createdAt: collector.createdAt.toISOString(),
         }))}
-        customVariables={parseCustomVariables(survey.customVariables)}
         surveyTitle={survey.title}
         sharing={{
           shareTitle: survey.shareTitle,

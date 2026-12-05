@@ -104,7 +104,7 @@ export default async function PublicSurveyPage({
     );
   }
 
-  const variables = pickVariableValues(parseCustomVariables(survey.customVariables), query);
+  const variables = pickVariableValues(parseCustomVariables(collector.customVariables), query);
 
   // Options whose quota is already filled stop being offered.
   const fullQuotas = new Map<string, Set<string>>();

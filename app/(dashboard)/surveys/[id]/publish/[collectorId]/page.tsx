@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { parseCustomVariables } from "@/lib/custom-variables";
 import { CollectorDetail } from "@/components/surveys/CollectorDetail";
 
 export default async function CollectorPage({
@@ -44,6 +45,7 @@ export default async function CollectorPage({
           endRedirectUrl: collector.endRedirectUrl,
           disqualifyMessage: collector.disqualifyMessage,
           disqualifyRedirectUrl: collector.disqualifyRedirectUrl,
+          customVariables: parseCustomVariables(collector.customVariables),
         }}
       />
     </div>
