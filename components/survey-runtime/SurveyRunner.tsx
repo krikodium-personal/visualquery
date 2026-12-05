@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Heart, Menu, SkipForward, Star, ThumbsUp } from "lucide-react";
+import { Heart, Menu, Star, ThumbsUp } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -437,11 +437,10 @@ export function SurveyRunner({
   return (
     <CenteredCard
       {...shell}
-      headerAction={
+      footerAction={
         !currentQuestion.required ? (
           <Button variant="ghost" size="sm" onClick={handleSkip} disabled={submitting}>
             Saltear
-            <SkipForward className="size-4" />
           </Button>
         ) : undefined
       }
@@ -530,15 +529,14 @@ export function SurveyRunner({
 
 function CenteredCard({
   title,
-  headerAction,
   design,
   cover = false,
   wide = false,
   finalImage,
+  footerAction,
   children,
 }: {
   title?: string;
-  headerAction?: React.ReactNode;
   design: SurveyDesign;
   /** The cover renders its own logo, so the small one is left out. */
   cover?: boolean;
@@ -546,6 +544,7 @@ function CenteredCard({
   wide?: boolean;
   /** Final-screen image: a card header or the full-screen background. */
   finalImage?: { url: string; mode: ThankYouImageMode };
+  footerAction?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { atTop, alignClass } = logoPlacement(design.logoPosition);
@@ -623,13 +622,15 @@ function CenteredCard({
             <img src={finalImage.url} alt="" className="h-40 w-full object-cover" />
           )}
           {atTop && smallLogo}
-          {(title || headerAction) && (
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              {title ? <CardTitle>{title}</CardTitle> : <span />}
-              {headerAction}
+          {title && (
+            <CardHeader>
+              <CardTitle>{title}</CardTitle>
             </CardHeader>
           )}
-          <CardContent className="flex flex-col gap-4">{children}</CardContent>
+          <CardContent className="flex flex-col gap-4">
+            {children}
+            {footerAction ? <div className="flex justify-center">{footerAction}</div> : null}
+          </CardContent>
           {!atTop && smallLogo}
         </Card>
       </div>
