@@ -38,9 +38,16 @@ function NotificationText({ item }: { item: NotificationItem }) {
       </>
     );
   }
+  if (item.type === "new_response") {
+    return (
+      <>
+        Nueva respuesta en <span className="font-medium underline underline-offset-2">{title}</span>
+      </>
+    );
+  }
   return (
     <>
-      Resumen del día:{" "}
+      {item.type === "weekly_responses" ? "Resumen de la semana" : "Resumen del día"}:{" "}
       <span className="font-medium text-primary underline underline-offset-2">
         {item.count === 1 ? "1 respuesta nueva" : `${item.count} respuestas nuevas`}
       </span>{" "}

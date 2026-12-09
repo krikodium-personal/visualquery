@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Lock, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
+import { AlertsDialog, MoveToGroupDialog, TransferDialog, type SurveyGroupOption } from "./survey-row-dialogs";
 import { deleteSurvey, duplicateSurvey } from "@/actions/surveys";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,7 +28,11 @@ export function SurveyRowActions({
   title,
   status,
   slug,
+  groupId,
+  groups,
 }: {
+  groupId: string | null;
+  groups: SurveyGroupOption[];
   surveyId: string;
   title: string;
   status: "draft" | "published" | "closed";
@@ -36,6 +41,9 @@ export function SurveyRowActions({
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   function copyShareLink() {
@@ -86,8 +94,6 @@ export function SurveyRowActions({
           <MoreHorizontal className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-64 p-1" sideOffset={6}>
-          <p className="truncate px-2 py-1.5 text-sm font-semibold">{title}</p>
-
           <DropdownMenuItem
             className="cursor-pointer px-2 py-2"
             onClick={() => router.push(`/surveys/${surveyId}/design`)}
@@ -104,7 +110,7 @@ export function SurveyRowActions({
               );
             }}
           >
-            Checa la encuesta
+            Vista previa
           </DropdownMenuItem>
           <DropdownMenuItem
             className="cursor-pointer px-2 py-2"
@@ -118,27 +124,34 @@ export function SurveyRowActions({
           >
             Analiza los resultados
           </DropdownMenuItem>
-          <DropdownMenuItem disabled className="px-2 py-2 opacity-50">
-            Elegir un público
-          </DropdownMenuItem>
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem disabled className="px-2 py-2 opacity-50">
+          <DropdownMenuItem
+            className="cursor-pointer px-2 py-2"
+            onClick={() => {
+              setMenuOpen(false);
+              setAlertsOpen(true);
+            }}
+          >
             Administrar notificaciones
           </DropdownMenuItem>
-          <DropdownMenuItem disabled className="px-2 py-2 opacity-50">
-            Mover a carpeta
+          <DropdownMenuItem
+            className="cursor-pointer px-2 py-2"
+            onClick={() => {
+              setMenuOpen(false);
+              setMoveOpen(true);
+            }}
+          >
+            Mover a un grupo
           </DropdownMenuItem>
-          <DropdownMenuItem disabled className="px-2 py-2 opacity-50">
-            <span className="flex w-full items-center justify-between gap-2">
-              Agregar al programa
-              <span className="rounded bg-teal-100 px-1.5 py-0.5 text-[10px] font-semibold text-teal-900">
-                Nuevo
-              </span>
-            </span>
-          </DropdownMenuItem>
-          <DropdownMenuItem disabled className="px-2 py-2 opacity-50">
+          <DropdownMenuItem
+            className="cursor-pointer px-2 py-2"
+            onClick={() => {
+              setMenuOpen(false);
+              setTransferOpen(true);
+            }}
+          >
             Transferir
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -175,6 +188,10 @@ export function SurveyRowActions({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <AlertsDialog surveyId={surveyId} open={alertsOpen} onOpenChange={setAlertsOpen} />
+      <MoveToGroupDialog surveyId={surveyId} groupId={groupId} groups={groups} open={moveOpen} onOpenChange={setMoveOpen} />
+      <TransferDialog surveyId={surveyId} title={title} open={transferOpen} onOpenChange={setTransferOpen} />
 
       <Dialog
         open={deleteOpen}

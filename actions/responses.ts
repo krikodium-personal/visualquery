@@ -186,7 +186,7 @@ export async function completeResponse(responseId: string) {
     where: { id: responseId },
     data: { completedAt: new Date() },
   });
-  await notifyResponseCompleted(response.surveyId, response.collectorId);
+  await notifyResponseCompleted(response.surveyId, response.collectorId, response.id);
   after(() => fireResponseEvent(responseId).catch((e) => console.error("Automations", e)));
 }
 

@@ -17,13 +17,15 @@ model User {
   // Plan de la cuenta: free | pro | business | enterprise (ver lib/plans.ts). Sin cobros todavía: se cambia a mano.
   plan            String   @default("free")
 
-  surveys       Survey[]
-  notifications Notification[]
-  contacts      Contact[]
-  contactGroups ContactGroup[]
-  comments      SurveyComment[]
-  aiGenerations AiGeneration[]
-  automations   Automation[]
+  surveys              Survey[]
+  surveyGroups         SurveyGroup[]
+  notificationSettings SurveyNotificationSetting[]
+  notifications        Notification[]
+  contacts             Contact[]
+  contactGroups        ContactGroup[]
+  comments             SurveyComment[]
+  aiGenerations        AiGeneration[]
+  automations          Automation[]
 }
 
 enum SurveyStatus {
@@ -33,15 +35,19 @@ enum SurveyStatus {
 }
 
 model Survey {
-  id          String       @id @default(cuid())
-  ownerId     String
-  owner       User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  title       String
-  description String?
-  status      SurveyStatus @default(draft)
-  slug        String       @unique
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id                   String                      @id @default(cuid())
+  ownerId              String
+  owner                User                        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title                String
+  description          String?
+  status               SurveyStatus                @default(draft)
+  slug                 String                      @unique
+  createdAt            DateTime                    @default(now())
+  updatedAt            DateTime                    @updatedAt
+  // Dashboard group ("carpeta") the survey is filed in, if any.
+  surveyGroupId        String?
+  surveyGroup          SurveyGroup?                @relation(fields: [surveyGroupId], references: [id], onDelete: SetNull)
+  notificationSettings SurveyNotificationSetting[]
 
   // Design step: how the public survey looks and its intro/closing screens.
   themePreset          String  @default("modern") // modern | classic | futuristic | minimal | editorial | warm | vibrant
@@ -377,4 +383,32 @@ model AutomationRun {
 
   @@index([automationId, createdAt])
   @@index([status, resumeAt])
+}
+
+/// Owner-defined group of surveys on the dashboard (SurveyMonkey "carpetas").
+model SurveyGroup {
+  id        String   @id @default(cuid())
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+  surveys   Survey[]
+
+  @@index([ownerId])
+}
+
+/// A user's alert preferences for one survey. No row = defaults (daily summary on, limit on).
+model SurveyNotificationSetting {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  surveyId   String
+  survey     Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  onResponse Boolean  @default(false) // one alert per completed response
+  daily      Boolean  @default(true) // one alert per day with the day's count
+  weekly     Boolean  @default(false) // one alert per week with the week's count
+  onLimit    Boolean  @default(true) // a collector reached its response limit
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, surveyId])
 }

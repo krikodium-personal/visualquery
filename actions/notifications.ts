@@ -8,7 +8,7 @@ export type NotificationItem = {
   id: string;
   surveyId: string;
   surveyTitle: string;
-  type: "new_responses" | "limit_reached";
+  type: "new_response" | "new_responses" | "weekly_responses" | "limit_reached";
   count: number;
   detail: string | null;
   updatedAt: string;
@@ -36,7 +36,7 @@ export async function getNotifications(): Promise<{ items: NotificationItem[]; u
     id: row.id,
     surveyId: row.surveyId,
     surveyTitle: row.survey.title,
-    type: (row.type === "limit_reached" ? "limit_reached" : "new_responses") as NotificationItem["type"],
+    type: (["limit_reached", "new_response", "weekly_responses"].includes(row.type) ? row.type : "new_responses") as NotificationItem["type"],
     count: row.count,
     detail: row.detail,
     updatedAt: row.updatedAt.toISOString(),

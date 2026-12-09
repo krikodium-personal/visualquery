@@ -6,6 +6,7 @@ import { BarChart3, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SurveyStatusPill } from "@/components/surveys/SurveyStatusPill";
 import { SurveyRowActions } from "./survey-row-actions";
+import type { SurveyGroupOption } from "./survey-row-dialogs";
 
 type SurveyCardProps = {
   id: string;
@@ -14,6 +15,8 @@ type SurveyCardProps = {
   slug: string;
   responseCount: number;
   updatedAt: string;
+  groupId: string | null;
+  groups: SurveyGroupOption[];
 };
 
 function formatUpdatedAt(iso: string): string {
@@ -32,6 +35,8 @@ export function SurveyCard({
   slug,
   responseCount,
   updatedAt,
+  groupId,
+  groups,
 }: SurveyCardProps) {
   const [selected, setSelected] = useState(false);
   const updatedLabel = formatUpdatedAt(updatedAt);
@@ -85,7 +90,7 @@ export function SurveyCard({
       </Button>
 
       <div className="shrink-0" onClick={(event) => event.stopPropagation()}>
-        <SurveyRowActions surveyId={id} title={title} status={status} slug={slug} />
+        <SurveyRowActions surveyId={id} title={title} status={status} slug={slug} groupId={groupId} groups={groups} />
       </div>
     </div>
   );
