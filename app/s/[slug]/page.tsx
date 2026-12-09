@@ -1,3 +1,4 @@
+import { EmbedHeightReporter } from "@/components/embed/EmbedHeightReporter";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { findRootQuestion } from "@/lib/flow-engine";
@@ -72,7 +73,8 @@ export default async function PublicSurveyPage({
   const { slug } = await params;
   const query = await searchParams;
   const embed = Array.isArray(query.embed) ? query.embed[0] : query.embed;
-  const isEmbed = embed === "1" || embed === "true";
+  const isEmbed = embed === "1" || embed === "true" || embed === "auto";
+  const autoHeight = embed === "auto";
 
   const collector = await prisma.collector.findUnique({
     where: { slug },
@@ -149,7 +151,8 @@ export default async function PublicSurveyPage({
       accessPassword={collector.accessPassword}
       title={survey.title}
     >
-      <div className={`flex flex-col ${isEmbed ? "min-h-[640px]" : "min-h-svh"}`}>
+      <div data-embed-root className={`flex flex-col ${isEmbed ? (autoHeight ? "" : "min-h-[640px]") : "min-h-svh"}`}>
+        {autoHeight ? <EmbedHeightReporter /> : null}
         <SurveyRunner
           surveyId={survey.id}
           collectorId={collector.id}

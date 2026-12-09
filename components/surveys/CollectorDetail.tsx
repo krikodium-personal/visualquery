@@ -84,7 +84,6 @@ export function CollectorDetail({
   const [liveVariables, setLiveVariables] = useState<CustomVariable[]>(collector.customVariables);
   const query = variablesQuery(liveVariables);
   const shareUrl = `${publicUrl}${query}`;
-  const embedSnippet = `<iframe src="${publicUrl}${query ? `${query}&` : "?"}embed=1" width="100%" height="720" style="border:0;border-radius:12px;max-width:640px;" title="Encuesta" loading="lazy"></iframe>`;
 
   // The QR is drawn in the browser, so the survey link never goes to a third party.
   useEffect(() => {
@@ -425,32 +424,23 @@ export function CollectorDetail({
         </CardContent>
       </Card>
 
-      {!has("sharing") ? <LockNotice feature="sharing">Disponible en Pro. Con el plan Gratis compartes el enlace.</LockNotice> : null}
-      <Card id="embed" className={`scroll-mt-24 ${!has("sharing") ? "opacity-50" : ""}`} inert={!has("sharing") || undefined}>
+      <Card>
         <CardHeader>
-          <CardTitle className="text-base">Insertar en un sitio (embed)</CardTitle>
+          <CardTitle className="text-base">Insertar en un sitio</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+        <CardContent className="flex items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
-            Copia este código en tu página web para mostrar la encuesta dentro de un iframe.
+            Muestra la encuesta dentro de tu página web, con vista previa y el código para pegar.
           </p>
-          <textarea
-            readOnly
-            rows={4}
-            className="w-full rounded-md border bg-muted/30 p-3 font-mono text-xs leading-relaxed"
-            value={embedSnippet}
-          />
-          <div className="flex justify-end">
-            <Button
-              variant="outline"
-              size="sm"
-              className="gap-1.5"
-              onClick={() => copy(embedSnippet, "Código embed copiado")}
-            >
-              <Copy className="size-3.5" />
-              Copiar código
-            </Button>
-          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0"
+            nativeButton={false}
+            render={<Link href={`/surveys/${surveyId}/publish/${collector.id}/embed`} />}
+          >
+            Configurar embed
+          </Button>
         </CardContent>
       </Card>
     </div>
