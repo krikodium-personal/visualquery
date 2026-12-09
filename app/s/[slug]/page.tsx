@@ -73,8 +73,10 @@ export default async function PublicSurveyPage({
   const { slug } = await params;
   const query = await searchParams;
   const embed = Array.isArray(query.embed) ? query.embed[0] : query.embed;
-  const isEmbed = embed === "1" || embed === "true" || embed === "auto";
+  const isEmbed = embed === "1" || embed === "true" || embed === "auto" || embed === "fill";
   const autoHeight = embed === "auto";
+  // "fill": inside a popup, side panel or bubble; it fits the visible frame and scrolls when it must.
+  const fillFrame = embed === "fill";
 
   const collector = await prisma.collector.findUnique({
     where: { slug },
@@ -151,7 +153,7 @@ export default async function PublicSurveyPage({
       accessPassword={collector.accessPassword}
       title={survey.title}
     >
-      <div data-embed-root className={`flex flex-col ${isEmbed ? (autoHeight ? "" : "min-h-[640px]") : "min-h-svh"}`}>
+      <div data-embed-root className={`flex flex-col ${isEmbed ? (autoHeight ? "" : fillFrame ? "min-h-svh" : "min-h-[640px]") : "min-h-svh"}`}>
         {autoHeight ? <EmbedHeightReporter /> : null}
         <SurveyRunner
           surveyId={survey.id}
