@@ -242,7 +242,15 @@ const es = {
     ],
   },
   finalCta: { title: "Arma tu primer encuesta\ncomo te la imaginas en tu cabeza" },
-  footer: { plans: "Planes", login: "Iniciar sesión", signup: "Crear cuenta", nav: "Pie de página" },
+  footer: {
+    plans: "Planes",
+    login: "Iniciar sesión",
+    signup: "Crear cuenta",
+    nav: "Pie de página",
+    suiteText: "Este sitio es parte de la suite Excelcius: MicroLearn, Roleplay y Questella, para aprender, practicar y medir.",
+    suiteCta: "Volver a Excelcius",
+    suiteUrl: "https://excelcius.me/?lang=es",
+  },
   pricing: {
     metaTitle: "Planes y precios · Questella",
     metaDescription: "Elige el plan de Questella que se ajusta a tu volumen de encuestas.",
@@ -570,7 +578,15 @@ const en: Content = {
     ],
   },
   finalCta: { title: "Build your first survey\njust as you picture it in your head" },
-  footer: { plans: "Pricing", login: "Log in", signup: "Sign up", nav: "Footer" },
+  footer: {
+    plans: "Pricing",
+    login: "Log in",
+    signup: "Sign up",
+    nav: "Footer",
+    suiteText: "This site is part of the Excelcius suite: MicroLearn, Roleplay and Questella, to learn, practice and measure.",
+    suiteCta: "Back to Excelcius",
+    suiteUrl: "https://excelcius.me/?lang=en",
+  },
   pricing: {
     metaTitle: "Plans and pricing · Questella",
     metaDescription: "Choose the Questella plan that fits your survey volume.",

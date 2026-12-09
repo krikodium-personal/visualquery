@@ -391,6 +391,7 @@ export function FinalCta({ loggedIn, t, nav }: { loggedIn: boolean; t: Content["
 
 export function MarketingFooter({ t }: { t: Content["footer"] }) {
   return (
+    <>
     <footer className="border-t">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
         <p>© {new Date().getFullYear()} Questella</p>
@@ -405,6 +406,19 @@ export function MarketingFooter({ t }: { t: Content["footer"] }) {
         </nav>
       </div>
     </footer>
+      <aside aria-label="Excelcius" className="border-t bg-muted/40">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3.5 text-sm text-muted-foreground">
+          <a href={t.suiteUrl} className="shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/excelcius-logo.png" alt="Excelcius" width={84} height={22} className="h-[22px] w-auto" />
+          </a>
+          <p className="min-w-[16rem] flex-1">{t.suiteText}</p>
+          <a href={t.suiteUrl} className="whitespace-nowrap font-medium text-foreground hover:underline">
+            {t.suiteCta} →
+          </a>
+        </div>
+      </aside>
+    </>
   );
 }
 
