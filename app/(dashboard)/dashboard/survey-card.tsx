@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { BarChart3, Calendar } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,8 @@ type SurveyCardProps = {
   updatedAt: string;
   groupId: string | null;
   groups: SurveyGroupOption[];
+  selected: boolean;
+  onSelectedChange: (selected: boolean) => void;
 };
 
 function formatUpdatedAt(iso: string): string {
@@ -37,8 +38,9 @@ export function SurveyCard({
   updatedAt,
   groupId,
   groups,
+  selected,
+  onSelectedChange,
 }: SurveyCardProps) {
-  const [selected, setSelected] = useState(false);
   const updatedLabel = formatUpdatedAt(updatedAt);
 
   return (
@@ -47,7 +49,7 @@ export function SurveyCard({
         <input
           type="checkbox"
           checked={selected}
-          onChange={(event) => setSelected(event.target.checked)}
+          onChange={(event) => onSelectedChange(event.target.checked)}
           className="size-4 accent-emerald-700"
           aria-label={`Seleccionar ${title}`}
         />

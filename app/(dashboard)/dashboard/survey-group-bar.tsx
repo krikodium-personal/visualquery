@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FolderPlus, Pencil, Trash2 } from "lucide-react";
@@ -21,12 +21,15 @@ export function SurveyGroupBar({
   total,
   ungrouped,
   selected,
+  leftSlot,
 }: {
   groups: GroupWithCount[];
   total: number;
   ungrouped: number;
   /** "all" | "none" | a group id */
   selected: string;
+  /** Shown at the left, opposite the group filters (bulk actions). */
+  leftSlot?: ReactNode;
 }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<"create" | "rename" | "delete" | null>(null);
@@ -68,6 +71,8 @@ export function SurveyGroupBar({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {leftSlot}
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
       {chipLink("/dashboard", "Todas", total, selected === "all")}
       {groups.map((group) => chipLink(`/dashboard?grupo=${group.id}`, group.name, group.count, selected === group.id))}
       {groups.length > 0 ? chipLink("/dashboard?grupo=sin", "Sin grupo", ungrouped, selected === "none") : null}
@@ -76,7 +81,7 @@ export function SurveyGroupBar({
         Nuevo grupo
       </Button>
       {current ? (
-        <span className="ml-auto flex items-center gap-1">
+        <span className="flex items-center gap-1">
           <Button type="button" variant="ghost" size="sm" className="gap-1.5" onClick={() => openDialog("rename")}>
             <Pencil className="size-3.5" />
             Renombrar
@@ -87,6 +92,7 @@ export function SurveyGroupBar({
           </Button>
         </span>
       ) : null}
+      </div>
 
       <Dialog open={dialog !== null} onOpenChange={(next) => { if (!isPending && !next) setDialog(null); }}>
         <DialogContent className="sm:max-w-md" showCloseButton={!isPending}>

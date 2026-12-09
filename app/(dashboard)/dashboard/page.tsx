@@ -1,10 +1,8 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { Card, CardContent } from "@/components/ui/card";
 import { AiSurveyDialog } from "./ai-survey-dialog";
 import { NewSurveyForm } from "./new-survey-form";
-import { SurveyCard } from "./survey-card";
-import { SurveyGroupBar } from "./survey-group-bar";
+import { SurveyDashboardList } from "./survey-dashboard-list";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ grupo?: string }> }) {
   const session = await auth();
@@ -43,36 +41,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
       </div>
 
-      <SurveyGroupBar
-        groups={groups.map((group) => ({ id: group.id, name: group.name, count: group._count.surveys }))}
+      <SurveyDashboardList
+        surveys={surveys.map((survey) => ({
+          id: survey.id,
+          title: survey.title,
+          status: survey.status,
+          slug: survey.collectors[0]?.slug ?? survey.slug,
+          responseCount: survey._count.responses,
+          updatedAt: survey.updatedAt.toISOString(),
+          groupId: survey.surveyGroupId,
+        }))}
+        groups={groupOptions}
+        groupCounts={Object.fromEntries(groups.map((group) => [group.id, group._count.surveys]))}
         total={allSurveys.length}
         ungrouped={allSurveys.filter((survey) => survey.surveyGroupId === null).length}
-        selected={selected}
+        selectedGroup={selected}
+        emptyMessage={allSurveys.length === 0 ? "Todavía no creaste ninguna encuesta." : "No hay encuestas en este grupo."}
       />
-
-      {surveys.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-muted-foreground">
-            {allSurveys.length === 0 ? "Todavía no creaste ninguna encuesta." : "No hay encuestas en este grupo."}
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="rounded-lg border bg-background px-3 sm:px-4">
-          {surveys.map((survey) => (
-            <SurveyCard
-              key={survey.id}
-              id={survey.id}
-              title={survey.title}
-              status={survey.status}
-              slug={survey.collectors[0]?.slug ?? survey.slug}
-              responseCount={survey._count.responses}
-              updatedAt={survey.updatedAt.toISOString()}
-              groupId={survey.surveyGroupId}
-              groups={groupOptions}
-            />
-          ))}
-        </div>
-      )}
     </div>
   );
 }

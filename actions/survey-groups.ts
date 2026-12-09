@@ -67,6 +67,19 @@ export async function moveSurveyToGroup(surveyId: string, groupId: string | null
   return {};
 }
 
+/** Same as moveSurveyToGroup for several surveys at once. */
+export async function moveSurveysToGroup(surveyIds: string[], groupId: string | null): Promise<ActionResult> {
+  const ownerId = await requireUserId();
+  if (surveyIds.length === 0) return { error: "Selecciona al menos una encuesta" };
+  if (groupId) {
+    const group = await prisma.surveyGroup.findFirst({ where: { id: groupId, ownerId }, select: { id: true } });
+    if (!group) return { error: "Grupo no encontrado" };
+  }
+  await prisma.survey.updateMany({ where: { id: { in: surveyIds }, ownerId }, data: { surveyGroupId: groupId } });
+  revalidatePath("/dashboard");
+  return {};
+}
+
 /** Hands the survey (questions, collectors and responses included) to another platform user. */
 export async function transferSurvey(surveyId: string, email: string): Promise<ActionResult> {
   const ownerId = await requireUserId();
