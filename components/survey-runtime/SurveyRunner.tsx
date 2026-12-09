@@ -175,6 +175,23 @@ export function SurveyRunner({
   const [submitting, setSubmitting] = useState(false);
   const [disqualified, setDisqualified] = useState(false);
 
+  // Saving happens in the background, in order, so moving between questions is instant.
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const saveFailedRef = useRef(false);
+  const enqueueSave = useCallback((task: () => Promise<void>, onError: (error: unknown) => void) => {
+    saveQueueRef.current = saveQueueRef.current.then(async () => {
+      if (saveFailedRef.current) return;
+      try {
+        await task();
+      } catch (error) {
+        saveFailedRef.current = true;
+        onError(error);
+      }
+    });
+  }, []);
+  const waitForSaves = useCallback(() => saveQueueRef.current, []);
+
+
   useEffect(() => {
     if (preview || !collectorId) return;
     startResponse(collectorId, variables).then(setResponseId).catch(() => toast.error("La encuesta no está disponible. Recarga la página para ver su estado."));
@@ -237,9 +254,11 @@ export function SurveyRunner({
       : endRedirectUrl;
   useEffect(() => {
     if (preview || !finished || !redirectTarget) return;
-    const timer = setTimeout(() => window.location.assign(redirectTarget), 1500);
+    const timer = setTimeout(() => {
+      void waitForSaves().finally(() => window.location.assign(redirectTarget));
+    }, 1500);
     return () => clearTimeout(timer);
-  }, [preview, finished, redirectTarget]);
+  }, [preview, finished, redirectTarget, waitForSaves]);
 
   const ready = preview || responseId !== null;
   const currentQuestion = questions.find((q) => q.id === currentQuestionId) ?? null;
@@ -259,32 +278,45 @@ export function SurveyRunner({
         return;
       }
 
-      setSubmitting(true);
-      try {
-        if (!preview) await submitAnswer(responseId!, currentQuestion.id, value);
-        setAnswersByQuestion((previous) => ({ ...previous, [currentQuestion.id]: value }));
-        const action = resolveAnswerAction(currentQuestion.options, value);
-        const nextId = action ? null : resolveNextQuestionId(currentQuestion.id, value, edges, currentQuestion.options);
-        setAnsweredCount((c) => c + 1);
-        if (nextId) {
-          setDraft(initialAnswer(questions.find((question) => question.id === nextId)));
-          setCurrentQuestionId(nextId);
-        } else {
-          setDraft("");
-          if (!preview) {
-            if (action === "disqualify") await disqualifyResponse(responseId!);
-            else await completeResponse(responseId!);
-          }
-          setDisqualified(action === "disqualify");
-          setFinished(true);
+      const question = currentQuestion;
+      const action = resolveAnswerAction(question.options, value);
+      const nextId = action ? null : resolveNextQuestionId(question.id, value, edges, question.options);
+      setAnswersByQuestion((previous) => ({ ...previous, [question.id]: value }));
+      setAnsweredCount((c) => c + 1);
+
+      if (!preview) {
+        const id = responseId!;
+        // If saving fails, bring the person back to this question with their answer in place.
+        const rewind = (error: unknown) => {
+          toast.error(error instanceof Error ? error.message : "No se pudo guardar la respuesta");
+          saveFailedRef.current = false;
+          setFinished(false);
+          setDisqualified(false);
+          setCurrentQuestionId(question.id);
+          setDraft(value);
+        };
+        enqueueSave(() => submitAnswer(id, question.id, value), rewind);
+        if (!nextId) {
+          enqueueSave(
+            () => (action === "disqualify" ? disqualifyResponse(id) : completeResponse(id)),
+            (error) => {
+              saveFailedRef.current = false;
+              toast.error(error instanceof Error ? error.message : "No se pudo enviar la encuesta");
+            },
+          );
         }
-      } catch (error) {
-        toast.error(error instanceof Error ? error.message : "No se pudo guardar la respuesta");
-      } finally {
-        setSubmitting(false);
+      }
+
+      if (nextId) {
+        setDraft(initialAnswer(questions.find((item) => item.id === nextId)));
+        setCurrentQuestionId(nextId);
+      } else {
+        setDraft("");
+        setDisqualified(action === "disqualify");
+        setFinished(true);
       }
     },
-    [ready, currentQuestion, edges, preview, responseId, questions],
+    [ready, currentQuestion, edges, preview, responseId, questions, enqueueSave],
   );
 
   // Coming from an email: the first answer is already chosen, so record it and move on.
@@ -302,25 +334,26 @@ export function SurveyRunner({
   // the default edge — there's no chosen option to branch on.
   const handleSkip = useCallback(async () => {
     if (!ready || !currentQuestion) return;
-
-    setSubmitting(true);
-    try {
-      const nextId = resolveNextQuestionId(currentQuestion.id, undefined, edges);
-      setAnsweredCount((c) => c + 1);
-      if (nextId) {
-        setDraft(initialAnswer(questions.find((question) => question.id === nextId)));
-        setCurrentQuestionId(nextId);
-      } else {
-        setDraft("");
-        if (!preview) await completeResponse(responseId!);
-        setFinished(true);
+    const nextId = resolveNextQuestionId(currentQuestion.id, undefined, edges);
+    setAnsweredCount((c) => c + 1);
+    if (nextId) {
+      setDraft(initialAnswer(questions.find((question) => question.id === nextId)));
+      setCurrentQuestionId(nextId);
+    } else {
+      setDraft("");
+      if (!preview) {
+        const id = responseId!;
+        enqueueSave(
+          () => completeResponse(id),
+          (error) => {
+            saveFailedRef.current = false;
+            toast.error(error instanceof Error ? error.message : "No se pudo enviar la encuesta");
+          },
+        );
       }
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "No se pudo avanzar");
-    } finally {
-      setSubmitting(false);
+      setFinished(true);
     }
-  }, [ready, currentQuestion, edges, preview, responseId, questions]);
+  }, [ready, currentQuestion, edges, preview, responseId, questions, enqueueSave]);
 
   const shell = { design, title };
   const shapeClass = BUTTON_SHAPE_CLASS[design.buttonShape];

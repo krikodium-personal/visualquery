@@ -73,24 +73,28 @@ export async function submitAnswer(
   questionId: string,
   value: AnswerValue,
 ) {
-  const response = await prisma.response.findUnique({
-    where: { id: responseId },
-    select: { surveyId: true, completedAt: true, survey: { select: { status: true } } },
-  });
+  const [response, questionRow] = await Promise.all([
+    prisma.response.findUnique({
+      where: { id: responseId },
+      select: { surveyId: true, completedAt: true, survey: { select: { status: true } } },
+    }),
+    prisma.question.findUnique({
+      where: { id: questionId },
+      select: {
+        id: true,
+        surveyId: true,
+        type: true,
+        minSelections: true,
+        maxSelections: true,
+        selectionErrorMessage: true,
+        options: true,
+      },
+    }),
+  ]);
   if (!response || response.completedAt) throw new Error("Respuesta no válida");
   if (response.survey.status !== "published") throw new Error("La encuesta ya no acepta respuestas");
 
-  const question = await prisma.question.findFirst({
-    where: { id: questionId, surveyId: response.surveyId },
-    select: {
-      id: true,
-      type: true,
-      minSelections: true,
-      maxSelections: true,
-      selectionErrorMessage: true,
-      options: true,
-    },
-  });
+  const question = questionRow && questionRow.surveyId === response.surveyId ? questionRow : null;
   if (!question) throw new Error("Pregunta no válida");
 
   if (
