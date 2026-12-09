@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 type Status = "draft" | "published" | "closed";
 
 const STATES = [
-  { value: "draft", label: "Borrador", description: "En preparación. No acepta respuestas.", style: "border-[#B1ABA0] bg-[#E2DFDA]" },
-  { value: "published", label: "Abierta", description: "Disponible para responder desde el link público.", style: "border-[#B9DD46] bg-[#E2EDAF]" },
-  { value: "closed", label: "Cerrado", description: "No acepta nuevas respuestas. Conserva los resultados.", style: "border-[#EDBF16] bg-[#F5E5A7]" },
+  { value: "draft", label: "Borrador", description: "En preparación. No acepta respuestas.", style: "border-[#4B5563] bg-[#6B7280] text-white" },
+  { value: "published", label: "Abierta", description: "Disponible para responder desde el link público.", style: "border-[#15803D] bg-[#16A34A] text-white" },
+  { value: "closed", label: "Cerrado", description: "No acepta nuevas respuestas. Conserva los resultados.", style: "border-[#D97706] bg-[#FBBF24] text-[#3B2500]" },
 ] as const;
 
 const pillClass = "inline-flex rounded-md border px-2.5 py-1 text-sm font-semibold text-[#4B4945]";
