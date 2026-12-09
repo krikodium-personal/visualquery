@@ -52,12 +52,14 @@ export function CollectorDetail({
   surveyOpen,
   origin,
   collector,
+  inModal = false,
 }: {
   surveyId: string;
   surveyTitle: string;
   surveyOpen: boolean;
   origin: string;
   collector: CollectorDetailValues;
+  inModal?: boolean;
 }) {
   const router = useRouter();
   const { has } = usePlan();
@@ -158,14 +160,26 @@ export function CollectorDetail({
     );
   };
 
+  // Deep links such as #embed scroll to their card once the detail is on screen.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <div className="flex flex-col gap-4">
-      <Link
-        href={`/surveys/${surveyId}/publish`}
-        className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" /> Volver a todos los recopiladores
-      </Link>
+      {inModal ? null : (
+        <Link
+          href={`/surveys/${surveyId}/publish`}
+          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" /> Volver a todos los recopiladores
+        </Link>
+      )}
 
       <Card>
         <CardHeader>

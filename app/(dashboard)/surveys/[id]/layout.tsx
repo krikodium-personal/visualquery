@@ -5,6 +5,7 @@ import { SurveyEditorChrome } from "@/components/surveys/SurveyEditorChrome";
 
 export default async function SurveyLayout({
   children,
+  modal,
   params,
 }: LayoutProps<"/surveys/[id]">) {
   const { id } = await params;
@@ -18,8 +19,11 @@ export default async function SurveyLayout({
   if (!survey) notFound();
 
   return (
-    <SurveyEditorChrome surveyId={survey.id} title={survey.title} status={survey.status}>
-      {children}
-    </SurveyEditorChrome>
+    <>
+      <SurveyEditorChrome surveyId={survey.id} title={survey.title} status={survey.status}>
+        {children}
+      </SurveyEditorChrome>
+      {modal}
+    </>
   );
 }

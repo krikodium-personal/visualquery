@@ -89,7 +89,9 @@ export async function setCollectorOpen(collectorId: string, open: boolean): Prom
 }
 
 /** Copies the settings (not the responses) into a new collector with its own link. */
-export async function duplicateCollector(collectorId: string): Promise<ActionResult> {
+export async function duplicateCollector(collectorId: string, name?: string): Promise<ActionResult> {
+  const parsedName = collectorNameSchema.safeParse(name ?? "");
+  if (name !== undefined && !parsedName.success) return { error: parsedName.error.issues[0].message };
   const collector = await ownCollector(collectorId);
   if (!collector) return { error: "Recopilador no encontrado" };
   const limitError = await collectorLimitError(await requireUserId(), collector.surveyId);
@@ -98,7 +100,7 @@ export async function duplicateCollector(collectorId: string): Promise<ActionRes
   const copy = await prisma.collector.create({
     data: {
       surveyId: collector.surveyId,
-      name: `${collector.name} (copia)`.slice(0, 80),
+      name: parsedName.success ? parsedName.data : `${collector.name} (copia)`.slice(0, 80),
       type: collector.type,
       slug: slugify(collector.survey.title),
       status: "open",
