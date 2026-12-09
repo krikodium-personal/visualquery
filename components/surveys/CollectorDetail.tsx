@@ -225,8 +225,6 @@ export function CollectorDetail({
         </CardContent>
       </Card>
 
-      <CollectorVariables collectorId={collector.id} linkUrl={publicUrl} initial={collector.customVariables} onChange={setLiveVariables} />
-
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Opciones del recopilador</CardTitle>
@@ -311,6 +309,8 @@ export function CollectorDetail({
           </div>
         </CardContent>
       </Card>
+
+      <CollectorVariables collectorId={collector.id} linkUrl={publicUrl} initial={collector.customVariables} onChange={setLiveVariables} />
 
       <Card>
         <CardHeader>

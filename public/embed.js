@@ -34,6 +34,11 @@
       ".q-close{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:400 20px/32px sans-serif;cursor:pointer;z-index:2;padding:0}" +
       ".q-bubble{position:fixed;bottom:20px;min-width:56px;height:56px;border-radius:28px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px;color:#fff;font:600 15px/1 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);z-index:" + (Z + 2) + ";transition:transform .15s}" +
       ".q-bubble.q-text{padding:0 22px 0 18px}" +
+      ".q-ico{position:relative;width:26px;height:26px;flex:none}" +
+      ".q-ico svg{position:absolute;inset:0;transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .25s}" +
+      ".q-ico .q-x{opacity:0;transform:rotate(-180deg) scale(.5)}" +
+      ".q-bubble.q-open .q-ico .q-i{opacity:0;transform:rotate(180deg) scale(.5)}" +
+      ".q-bubble.q-open .q-ico .q-x{opacity:1;transform:none}" +
       ".q-bubble:hover{transform:scale(1.06)}" +
       "@media (max-width:640px){.q-full{inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:0!important;transform:none!important}}";
     document.head.appendChild(style);
@@ -52,6 +57,7 @@
   var sizes = { small: [480, 560], medium: [640, 720], large: [900, 800] };
   var frame = null;
   var isOpen = false;
+  var bubbleEl = null;
 
   var panel = document.createElement("div");
   panel.className = "q-panel";
@@ -87,7 +93,8 @@
   closeBtn.setAttribute("aria-label", "Cerrar");
   closeBtn.textContent = "×";
   closeBtn.addEventListener("click", close);
-  panel.appendChild(closeBtn);
+  // The bubble itself closes the chat panel, so the extra X is only for popup and slider.
+  if (mode !== "popover") panel.appendChild(closeBtn);
 
   function open() {
     if (isOpen) return;
@@ -100,6 +107,10 @@
     }
     if (overlay) overlay.classList.add("q-on");
     panel.classList.add("q-on");
+    if (bubbleEl) {
+      bubbleEl.classList.add("q-open");
+      bubbleEl.setAttribute("aria-expanded", "true");
+    }
   }
 
   function close() {
@@ -107,6 +118,10 @@
     isOpen = false;
     if (overlay) overlay.classList.remove("q-on");
     panel.classList.remove("q-on");
+    if (bubbleEl) {
+      bubbleEl.classList.remove("q-open");
+      bubbleEl.setAttribute("aria-expanded", "false");
+    }
   }
 
   document.addEventListener("keydown", function (event) {
@@ -125,10 +140,14 @@
       bubble.style[side] = "20px";
       bubble.setAttribute("aria-label", text || "Abrir la encuesta");
       if (text) bubble.className += " q-text";
-      var svg =
-        '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-        (ICONS[icon] || ICONS.chat) + "</svg>";
-      bubble.innerHTML = svg;
+      var attrs = 'width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+      var ico = document.createElement("span");
+      ico.className = "q-ico";
+      ico.innerHTML =
+        "<svg class=\"q-i\" " + attrs + ">" + (ICONS[icon] || ICONS.chat) + "</svg>" +
+        "<svg class=\"q-x\" " + attrs + "><path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/></svg>";
+      bubble.appendChild(ico);
+      bubbleEl = bubble;
       if (text) {
         var label = document.createElement("span");
         label.textContent = text;
