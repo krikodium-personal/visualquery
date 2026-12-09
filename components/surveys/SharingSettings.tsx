@@ -90,7 +90,7 @@ export function SharingSettings({
             onChange={setShareImageUrl}
             previewFit="cover"
           />
-          <div>
+          <div className="flex justify-end">
             <Button onClick={save} disabled={isPending}>
               {isPending ? "Guardando..." : "Guardar"}
             </Button>

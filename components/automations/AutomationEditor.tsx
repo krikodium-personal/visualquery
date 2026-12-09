@@ -242,7 +242,7 @@ export function AutomationEditor({ data }: { data: EditorData }) {
                       <Pick value={trigger.outcome} options={[{ value: "any", label: "Cualquiera" }, { value: "completed", label: "Completadas" }, { value: "disqualified", label: "Descalificadas" }]} onChange={(outcome) => setTrigger({ ...trigger, outcome: outcome as "any" })} />
                     </Field>
                     <Field label="Enlace">
-                      <Pick value={trigger.collectorId} options={[{ value: "", label: "Todos los enlaces" }, ...(survey?.collectors.map((c) => ({ value: c.id, label: c.name })) ?? [])]} onChange={(collectorId) => setTrigger({ ...trigger, collectorId })} />
+                      <Pick value={trigger.collectorId} options={[{ value: "", label: "Todos los recopiladores" }, ...(survey?.collectors.map((c) => ({ value: c.id, label: c.name })) ?? [])]} onChange={(collectorId) => setTrigger({ ...trigger, collectorId })} />
                     </Field>
                     <Field label="Solo si una respuesta contiene" hint="Opcional: filtra por lo que respondieron en una pregunta.">
                       <Pick value={trigger.questionId} placeholder="Sin condición" options={[{ value: "", label: "Sin condición" }, ...(survey?.questions.map((q) => ({ value: q.id, label: q.title })) ?? [])]} onChange={(questionId) => setTrigger({ ...trigger, questionId })} />
@@ -252,7 +252,7 @@ export function AutomationEditor({ data }: { data: EditorData }) {
                 )}
                 {trigger.type === "limit_reached" && (
                   <Field label="Enlace">
-                    <Pick value={trigger.collectorId} options={[{ value: "", label: "Cualquier enlace con límite" }, ...(survey?.collectors.map((c) => ({ value: c.id, label: c.name })) ?? [])]} onChange={(collectorId) => setTrigger({ ...trigger, collectorId })} />
+                    <Pick value={trigger.collectorId} options={[{ value: "", label: "Cualquier recopilador con límite" }, ...(survey?.collectors.map((c) => ({ value: c.id, label: c.name })) ?? [])]} onChange={(collectorId) => setTrigger({ ...trigger, collectorId })} />
                   </Field>
                 )}
                 {trigger.type === "contact_added" && (

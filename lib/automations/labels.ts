@@ -2,7 +2,7 @@ import type { Step, Trigger } from "@/lib/automations/types";
 
 export const TRIGGER_LABELS: Record<Trigger["type"], { title: string; text: string }> = {
   response: { title: "Respuesta a una encuesta", text: "Se activa cuando alguien termina una encuesta o queda descalificado." },
-  limit_reached: { title: "Límite de un enlace", text: "Se activa cuando un enlace alcanza su límite de respuestas." },
+  limit_reached: { title: "Límite del recopilador", text: "Se activa cuando un recopilador alcanza su límite de respuestas." },
   contact_added: { title: "Contacto nuevo en un grupo", text: "Se activa cuando un contacto se agrega a un grupo." },
   scheduled: { title: "Programada", text: "Se ejecuta en una fecha y hora, una vez o de forma recurrente." },
 };

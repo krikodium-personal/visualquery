@@ -176,6 +176,12 @@ export function CollectorList({
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     className="cursor-pointer px-2 py-2"
+                    onClick={() => router.push(`/surveys/${surveyId}/publish/${collector.id}#embed`)}
+                  >
+                    Insertar en un sitio (embed)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    className="cursor-pointer px-2 py-2"
                     onClick={() =>
                       run(
                         () => setCollectorOpen(collector.id, !collector.open),

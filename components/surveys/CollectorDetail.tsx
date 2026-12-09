@@ -291,7 +291,7 @@ export function CollectorDetail({
               onChange={(event) => setDisqualifyRedirectUrl(event.target.value)}
             />
           </div>
-          <div>
+          <div className="flex justify-end">
             <Button onClick={saveOptions} disabled={isPending}>
               {isPending ? "Guardando..." : "Guardar opciones"}
             </Button>
@@ -379,38 +379,40 @@ export function CollectorDetail({
           </div>
           <div className={has("sharing") ? "flex flex-col items-start gap-2" : "pointer-events-none flex flex-col items-start gap-2 opacity-50"} inert={!has("sharing") || undefined}>
             <p className="text-sm font-medium">Código QR</p>
-            {qrDataUrl ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={qrDataUrl}
-                alt="Código QR de la encuesta"
-                width={160}
-                height={160}
-                className="rounded-md border bg-white p-2"
-              />
-            ) : (
-              <div className="size-[160px] rounded-md border bg-muted/30" />
-            )}
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={!qrDataUrl}
-                nativeButton={false}
-                render={<a href={qrDataUrl ?? "#"} download={`qr-${slug}.png`} />}
-              >
-                <Download className="size-4" /> Descargar PNG
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                Escanéalo para abrir el link público en el celular.
-              </p>
+            <div className="flex flex-wrap items-end gap-4">
+              {qrDataUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={qrDataUrl}
+                  alt="Código QR de la encuesta"
+                  width={160}
+                  height={160}
+                  className="rounded-md border bg-white p-2"
+                />
+              ) : (
+                <div className="size-[160px] rounded-md border bg-muted/30" />
+              )}
+              <div className="flex flex-col items-start gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!qrDataUrl}
+                  nativeButton={false}
+                  render={<a href={qrDataUrl ?? "#"} download={`qr-${slug}.png`} />}
+                >
+                  <Download className="size-4" /> Descargar PNG
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  Escanéalo para abrir el link público en el celular.
+                </p>
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {!has("sharing") ? <LockNotice feature="sharing">Disponible en Pro. Con el plan Gratis compartes el enlace.</LockNotice> : null}
-      <Card inert={!has("sharing") || undefined} className={!has("sharing") ? "opacity-50" : undefined}>
+      <Card id="embed" className={`scroll-mt-24 ${!has("sharing") ? "opacity-50" : ""}`} inert={!has("sharing") || undefined}>
         <CardHeader>
           <CardTitle className="text-base">Insertar en un sitio (embed)</CardTitle>
         </CardHeader>
@@ -424,7 +426,7 @@ export function CollectorDetail({
             className="w-full rounded-md border bg-muted/30 p-3 font-mono text-xs leading-relaxed"
             value={embedSnippet}
           />
-          <div>
+          <div className="flex justify-end">
             <Button
               variant="outline"
               size="sm"
