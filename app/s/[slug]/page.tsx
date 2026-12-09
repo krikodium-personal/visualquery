@@ -1,3 +1,4 @@
+import { EMAIL_ANSWER_PARAM, emailAnswerFor, emailQuestionOf } from "@/lib/email-embed";
 import { EmbedHeightReporter } from "@/components/embed/EmbedHeightReporter";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -145,6 +146,8 @@ export default async function PublicSurveyPage({
   }));
 
   const rootQuestion = findRootQuestion(survey.questions, survey.edges);
+  const rawAnswer = Array.isArray(query[EMAIL_ANSWER_PARAM]) ? query[EMAIL_ANSWER_PARAM][0] : query[EMAIL_ANSWER_PARAM];
+  const prefill = emailAnswerFor(emailQuestionOf(rootQuestion), rawAnswer);
   const showBranding = !planHas(await getUserPlan(survey.ownerId), "noBranding");
 
   return (
@@ -159,6 +162,7 @@ export default async function PublicSurveyPage({
           surveyId={survey.id}
           collectorId={collector.id}
           variables={variables}
+          prefill={prefill}
           endRedirectUrl={collector.endRedirectUrl}
           disqualifyMessage={collector.disqualifyMessage}
           disqualifyRedirectUrl={collector.disqualifyRedirectUrl}

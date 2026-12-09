@@ -1,5 +1,5 @@
 /** Settings of the website embed and the code generated from them. */
-export type EmbedMode = "standard" | "popup" | "slider" | "popover";
+export type EmbedMode = "standard" | "popup" | "slider" | "popover" | "email";
 export type EmbedHeightMode = "fixed" | "auto";
 export type EmbedUnit = "%" | "px";
 export type EmbedPopupSize = "small" | "medium" | "large";

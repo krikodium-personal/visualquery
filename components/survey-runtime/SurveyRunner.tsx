@@ -102,6 +102,7 @@ export type SurveyPreviewState = {
 export function SurveyRunner({
   collectorId,
   variables,
+  prefill,
   endRedirectUrl,
   disqualifyMessage,
   disqualifyRedirectUrl,
@@ -123,6 +124,8 @@ export function SurveyRunner({
   collectorId?: string;
   /** Custom variables read from the public link (only the survey's defined ones). */
   variables?: Record<string, string>;
+  /** Answer to the first question, set when the respondent clicked an answer inside an email. */
+  prefill?: AnswerValue;
   /** Public link only: where to send the respondent after finishing / being disqualified. */
   endRedirectUrl?: string | null;
   disqualifyMessage?: string | null;
@@ -167,7 +170,7 @@ export function SurveyRunner({
       return true;
     }
     if (preview && previewScreen) return previewScreen !== "cover";
-    return !design.welcomeEnabled;
+    return !design.welcomeEnabled || prefill !== undefined;
   });
   const [submitting, setSubmitting] = useState(false);
   const [disqualified, setDisqualified] = useState(false);
@@ -284,6 +287,15 @@ export function SurveyRunner({
     [ready, currentQuestion, edges, preview, responseId, questions],
   );
 
+  // Coming from an email: the first answer is already chosen, so record it and move on.
+  const prefillApplied = useRef(false);
+  const [prefillPending, setPrefillPending] = useState(!preview && prefill !== undefined);
+  useEffect(() => {
+    if (preview || prefill === undefined || prefillApplied.current || !ready || !currentQuestion) return;
+    prefillApplied.current = true;
+    void submitValue(prefill).finally(() => setPrefillPending(false));
+  }, [preview, prefill, ready, currentQuestion, submitValue]);
+
   const handleSubmit = () => submitValue(draft);
 
   // Skipping an optional question records no answer at all and always follows
@@ -323,6 +335,15 @@ export function SurveyRunner({
     return (
       <CenteredCard {...shell}>
         <p className="text-muted-foreground">Esta encuesta todavía no tiene preguntas.</p>
+      </CenteredCard>
+    );
+  }
+
+  // Arriving from an email: show a short wait instead of flashing the first question.
+  if (prefillPending && !finished) {
+    return (
+      <CenteredCard {...shell}>
+        <p className="text-muted-foreground">Guardando tu respuesta…</p>
       </CenteredCard>
     );
   }

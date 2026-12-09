@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { buildEmailSnippet, type EmailQuestion } from "@/lib/email-embed";
 import { variablesQuery, type CustomVariable } from "@/lib/custom-variables";
 import {
   DEFAULT_EMBED,
@@ -38,6 +39,7 @@ const MODES: { value: EmbedMode; label: string; hint: string }[] = [
   { value: "popup", label: "Ventana emergente", hint: "Un botón que abre la encuesta en una ventana al centro." },
   { value: "slider", label: "Panel lateral", hint: "Un botón que desliza la encuesta desde un costado." },
   { value: "popover", label: "Burbuja de chat", hint: "Una burbuja fija en la esquina que abre la encuesta como un chat." },
+  { value: "email", label: "En un email", hint: "Pega la primera pregunta en un correo: cada respuesta es un botón que abre la encuesta ya contestada." },
 ];
 
 const ICON_COMPONENTS: Record<EmbedIcon, { Icon: LucideIcon; label: string }> = {
@@ -63,6 +65,7 @@ export function EmbedPanel({
   surveyOpen,
   collectorOpen,
   customVariables,
+  emailQuestion,
   inModal = false,
 }: {
   surveyId: string;
@@ -73,6 +76,8 @@ export function EmbedPanel({
   surveyOpen: boolean;
   collectorOpen: boolean;
   customVariables: CustomVariable[];
+  /** First question when it can be answered from an email; null otherwise. */
+  emailQuestion: EmailQuestion | null;
   inModal?: boolean;
 }) {
   const { has } = usePlan();
@@ -82,7 +87,12 @@ export function EmbedPanel({
 
   const shareUrl = `${origin}/s/${slug}${variablesQuery(customVariables)}`;
   const src = embedSrc(shareUrl, config);
-  const snippet = buildEmbedSnippet(shareUrl, config, `questella-${slug}`, origin);
+  const snippet =
+    config.mode === "email"
+      ? emailQuestion
+        ? buildEmailSnippet(shareUrl, emailQuestion, config.buttonColor)
+        : ""
+      : buildEmbedSnippet(shareUrl, config, `questella-${slug}`, origin);
   const canPreview = surveyOpen && collectorOpen;
 
   const update = (patch: Partial<EmbedConfig>) => setConfig((current) => ({ ...current, ...patch }));
@@ -142,7 +152,7 @@ export function EmbedPanel({
             <CardTitle className="text-base">Cómo se muestra</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <div role="radiogroup" aria-label="Modo del embed" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div role="radiogroup" aria-label="Modo del embed" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               {MODES.map((mode) => (
                 <button
                   key={mode.value}
@@ -164,7 +174,33 @@ export function EmbedPanel({
               {MODES.find((mode) => mode.value === config.mode)?.hint}
             </p>
 
-            {config.mode === "standard" ? (
+            {config.mode === "email" ? (
+              emailQuestion ? (
+                <div className="flex flex-col gap-3">
+                  <p className="text-sm">
+                    Se muestra la primera pregunta: <span className="font-medium">«{emailQuestion.title}»</span>
+                  </p>
+                  <div className="flex flex-col gap-1.5">
+                    <Label htmlFor="embed-email-color">Color de los botones</Label>
+                    <input
+                      id="embed-email-color"
+                      type="color"
+                      value={config.buttonColor}
+                      onChange={(event) => update({ buttonColor: event.target.value })}
+                      className="h-8 w-16 cursor-pointer rounded-lg border border-input bg-transparent p-1"
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    La respuesta del botón queda registrada al hacer clic, aunque la persona no termine la encuesta.
+                  </p>
+                </div>
+              ) : (
+                <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                  Este modo necesita que la primera pregunta sea de opción múltiple o de valoración con estrellas.
+                  Cambia el tipo de la primera pregunta en el editor para usarlo.
+                </p>
+              )
+            ) : config.mode === "standard" ? (
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <Label>Ancho</Label>
@@ -322,7 +358,18 @@ export function EmbedPanel({
             <CardTitle className="text-base">Vista previa</CardTitle>
           </CardHeader>
           <CardContent>
-            {canPreview && config.mode !== "standard" ? (
+            {config.mode === "email" ? (
+              emailQuestion ? (
+                <iframe
+                  key={snippet}
+                  title="Vista previa del email"
+                  className="h-[340px] w-full rounded-lg border bg-white"
+                  srcDoc={`<!doctype html><html><body style="margin:0;background:#f4f4f5;padding:24px"><div style="max-width:560px;margin:0 auto;background:#fff;padding:24px;border-radius:8px;font-family:Arial,sans-serif;color:#333"><p style="margin:0 0 16px">Hola, ¿nos cuentas qué te pareció?</p>${snippet}</div></body></html>`}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">Sin vista previa para esta encuesta.</p>
+              )
+            ) : canPreview && config.mode !== "standard" ? (
               <div>
                 <iframe
                   key={snippet}
@@ -365,15 +412,17 @@ export function EmbedPanel({
 
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Código para pegar</CardTitle>
+            <CardTitle className="text-base">{config.mode === "email" ? "HTML para pegar en el email" : "Código para pegar"}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <p className="text-sm text-muted-foreground">
-              Pégalo en el HTML de tu página, donde quieras que aparezca la encuesta.
+              {config.mode === "email"
+                ? "Pégalo en el editor HTML de tu herramienta de correo (Mailchimp, HubSpot…), donde quieras mostrar la pregunta."
+                : "Pégalo en el HTML de tu página, donde quieras que aparezca la encuesta."}
             </p>
             <textarea
               readOnly
-              rows={config.mode === "standard" && config.heightMode === "auto" ? 7 : 4}
+              rows={config.mode === "standard" && config.heightMode === "auto" ? 7 : config.mode === "email" ? 8 : 4}
               className="w-full rounded-md border bg-muted/30 p-3 font-mono text-xs leading-relaxed"
               value={snippet}
             />
@@ -382,6 +431,7 @@ export function EmbedPanel({
                 variant="outline"
                 size="sm"
                 className="gap-1.5"
+                disabled={!snippet}
                 onClick={async () => {
                   await navigator.clipboard.writeText(snippet);
                   toast.success("Código copiado");
