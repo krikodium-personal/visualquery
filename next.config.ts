@@ -1,31 +1,19 @@
 import type { NextConfig } from "next";
 
-const MAIN_HOST = "^(www\\.)?questella\\.net$";
-const APP_HOST = "^app\\.questella\\.net$";
-const APP_SECTIONS = "dashboard|login|signup|account|surveys|automations|contacts|library|integrations|changelog";
+// Everything now lives on one host: https://survey.excelcius.me (site, public surveys and builder).
+// The former hosts redirect there, keeping the path (so shared /s/... links keep working).
+const OLD_HOSTS = "^((www\\.|app\\.)?questella\\.net|measure\\.excelcius\\.me)$";
 
 const nextConfig: NextConfig = {
-  // The survey builder lives on app.questella.net; the marketing site and public surveys on questella.net.
   async redirects() {
     return [
+      // The root has no path to carry over, so it needs its own rule.
+      { source: "/", has: [{ type: "host", value: OLD_HOSTS }], destination: "https://survey.excelcius.me/", permanent: true },
       {
-        source: `/:section(${APP_SECTIONS})/:rest*`,
-        has: [{ type: "host", value: MAIN_HOST }],
-        destination: "https://app.questella.net/:section/:rest*",
-        permanent: false,
-      },
-      { source: "/", has: [{ type: "host", value: APP_HOST }], destination: "/dashboard", permanent: false },
-      {
-        source: "/precios",
-        has: [{ type: "host", value: APP_HOST }],
-        destination: "https://questella.net/precios",
-        permanent: false,
-      },
-      {
-        source: "/s/:rest*",
-        has: [{ type: "host", value: APP_HOST }],
-        destination: "https://questella.net/s/:rest*",
-        permanent: false,
+        source: "/:path+",
+        has: [{ type: "host", value: OLD_HOSTS }],
+        destination: "https://survey.excelcius.me/:path*",
+        permanent: true,
       },
     ];
   },

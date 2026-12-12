@@ -70,8 +70,8 @@ export default async function CookiesPage() {
         </Link>
         <h1 className="text-3xl font-bold tracking-tight">Política de cookies</h1>
         <p>
-          Esta política se aplica a questella.net y app.questella.net. Las encuestas públicas que se responden desde un enlace
-          (questella.net/s/…) no muestran el aviso de cookies ni cargan herramientas de medición.
+          Esta política se aplica a survey.excelcius.me. Las encuestas públicas que se responden desde un enlace
+          (survey.excelcius.me/s/…) no muestran el aviso de cookies ni cargan herramientas de medición.
         </p>
 
         <h2 className={h2}>1. Qué son las cookies</h2>

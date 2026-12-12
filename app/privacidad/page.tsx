@@ -30,7 +30,7 @@ export default function PrivacyPage() {
   return (
     <LegalPage title="Política de privacidad" updated="[COMPLETAR: fecha]">
       <p>
-        Esta política explica cómo trata Questella los datos personales en questella.net y app.questella.net. Hay dos
+        Esta política explica cómo trata Questella los datos personales en survey.excelcius.me. Hay dos
         situaciones distintas y conviene separarlas: los datos de las personas que tienen cuenta en Questella, y los datos de
         las personas que responden las encuestas que crean nuestros clientes.
       </p>
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Cookies y medición:</strong> ver la <Link href="/cookies" className={legalLink}>política de cookies</Link>.
-          Las encuestas públicas (questella.net/s/…) no cargan herramientas de medición.
+          Las encuestas públicas (survey.excelcius.me/s/…) no cargan herramientas de medición.
         </li>
       </ul>
 

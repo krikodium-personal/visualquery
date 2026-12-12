@@ -201,7 +201,7 @@ export default async function PublicSurveyPage({
         {showBranding ? (
           <p className="py-3 text-center text-xs text-muted-foreground">
             Hecho con{" "}
-            <a href="https://questella.net" target="_blank" rel="noopener" className="font-medium underline underline-offset-2">
+            <a href="https://survey.excelcius.me" target="_blank" rel="noopener" className="font-medium underline underline-offset-2">
               Questella
             </a>
           </p>

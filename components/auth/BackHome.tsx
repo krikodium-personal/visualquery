@@ -1,8 +1,8 @@
 import { ArrowLeft } from "lucide-react";
 
-/** «Volver» to the marketing site. The builder lives on app.questella.net, where «/» is the panel, so production links to the main domain. */
+/** «Volver» to the marketing site (same host as the builder). */
 export function BackHome() {
-  const href = process.env.NODE_ENV === "production" ? "https://questella.net/" : "/";
+  const href = "/";
   return (
     <a
       href={href}

@@ -11,7 +11,7 @@ function cookieOptions(httpOnly: boolean) {
     httpOnly,
     sameSite: "lax" as const,
     path: "/",
-    secure: Boolean(cookieDomain),
+    secure: process.env.NODE_ENV === "production",
     ...(cookieDomain ? { domain: cookieDomain } : {}),
   };
 }
@@ -21,7 +21,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   pages: { signIn: "/login" },
   // Distinct cookie names so a concurrent Iconic (or other) NextAuth app on
   // localhost:3000 does not overwrite Survey's session (cookies ignore port).
-  // In production the session cookie is shared by questella.net and app.questella.net.
+  // In production the session cookie belongs to the single host (survey.excelcius.me); AUTH_COOKIE_DOMAIN is only for sharing it across subdomains.
   cookies: {
     sessionToken: { name: "questella.session-token", options: cookieOptions(true) },
     callbackUrl: { name: "questella.callback-url", options: cookieOptions(false) },
