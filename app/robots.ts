@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 
-/** App sections live behind a login (app.questella.net); only the marketing site is crawled. */
+/** App sections live behind a login; only the marketing site is crawled. */
 const PRIVATE_PATHS = [
   "/dashboard",
   "/login",

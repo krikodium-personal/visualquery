@@ -4,10 +4,10 @@ import type { Lang } from "@/lib/i18n";
 /**
  * Public origin of the marketing site, used for canonical URLs, Open Graph images, the
  * sitemap and structured data. Set SITE_URL (for example in wrangler vars) if the landing
- * moves to another domain, such as excelcius.me/es/questella. robots.txt and the sitemap
+ * moves to another domain, such as questella.net or excelcius.me/es/questella. robots.txt and the sitemap
  * are built at deploy time, so they read it during the build.
  */
-export const SITE_URL = (process.env.SITE_URL || "https://questella.net").replace(/\/+$/, "");
+export const SITE_URL = (process.env.SITE_URL || "https://survey.excelcius.me").replace(/\/+$/, "");
 
 /** The Excelcius suite that Questella belongs to (publisher in structured data). */
 export const EXCELCIUS_URL = "https://excelcius.me/";
