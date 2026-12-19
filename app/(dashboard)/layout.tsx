@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth, signOut } from "@/lib/auth";
@@ -13,6 +14,9 @@ import { getContent } from "@/components/marketing/content";
 import { getLang } from "@/lib/i18n";
 import { FEATURE_LABELS, isPlanId, planHas, type PlanId } from "@/lib/plans";
 import { Bell, Lock } from "lucide-react";
+
+/** The builder is private: keep it out of search results even if a crawler reaches it. */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();

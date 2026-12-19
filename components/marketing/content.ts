@@ -15,9 +15,11 @@ const es = {
     mainNav: "Principal",
   },
   meta: {
-    homeTitle: "Questella · Encuestas armadas como un mapa",
+    homeTitle: "Encuestas con lógica condicional en un canvas · Questella",
     homeDescription:
-      "Crea encuestas con lógica condicional conectando preguntas como nodos en un canvas. Cada persona recorre solo el camino que le corresponde.",
+      "Arma encuestas conectando preguntas como nodos: cada persona sigue solo la rama que le aplica. 18 tipos de pregunta. Empieza gratis.",
+    ogTitle: "Questella: arma tu encuesta como un mapa",
+    ogDescription: "Encuestas con lógica condicional en un canvas visual. Cada persona responde solo lo que le aplica.",
   },
   hero: {
     title: "Arma tu encuesta como un mapa",
@@ -253,7 +255,8 @@ const es = {
   },
   pricing: {
     metaTitle: "Planes y precios · Questella",
-    metaDescription: "Elige el plan de Questella que se ajusta a tu volumen de encuestas.",
+    metaDescription:
+      "Empieza gratis con 3 encuestas y 100 respuestas al mes, y pasa a Pro o Business cuando necesites más respuestas, enlaces o segmentación.",
     title: "Planes y precios",
     intro: "Empieza gratis y pasa a un plan de pago cuando necesites más respuestas, más enlaces o segmentación avanzada.",
     backToSurvey: "Volver a la encuesta",
@@ -351,9 +354,11 @@ const en: Content = {
     mainNav: "Main",
   },
   meta: {
-    homeTitle: "Questella · Surveys built like a map",
+    homeTitle: "Visual Survey Builder with Branching Logic · Questella",
     homeDescription:
-      "Build surveys with conditional logic by connecting questions as nodes on a canvas. Each person follows only the path that applies to them.",
+      "Build surveys by connecting questions as nodes, so each respondent follows only the branch that fits. 18 question types. Start free.",
+    ogTitle: "Questella: build your survey like a map",
+    ogDescription: "Branching surveys on a visual canvas. Each respondent only answers what applies to them.",
   },
   hero: {
     title: "Build your survey like a map",
@@ -589,7 +594,8 @@ const en: Content = {
   },
   pricing: {
     metaTitle: "Plans and pricing · Questella",
-    metaDescription: "Choose the Questella plan that fits your survey volume.",
+    metaDescription:
+      "Start free with 3 surveys and 100 responses a month, then move to Pro or Business when you need more responses, links or segmentation.",
     title: "Plans and pricing",
     intro: "Start free and move to a paid plan when you need more responses, more links or advanced segmentation.",
     backToSurvey: "Back to the survey",

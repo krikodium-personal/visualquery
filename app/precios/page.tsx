@@ -5,11 +5,13 @@ import { fill, getContent } from "@/components/marketing/content";
 import { MarketingNav } from "@/components/marketing/Nav";
 import { MarketingFooter } from "@/components/marketing/Sections";
 import { PricingPlans } from "@/components/pricing/PricingPlans";
+import { pageMetadata } from "@/lib/seo";
 import { EXTRA_AI_CREDITS_PRICE_PER_1000_USD, EXTRA_RESPONSES_PRICE_PER_1000_USD } from "@/lib/plans";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = getContent(await getLang()).pricing;
-  return { title: t.metaTitle, description: t.metaDescription };
+  const lang = await getLang();
+  const t = getContent(lang).pricing;
+  return pageMetadata({ lang, path: "/precios", title: t.metaTitle, description: t.metaDescription });
 }
 
 /** Only same-site survey pages are valid «volver» targets. */
