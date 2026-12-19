@@ -8,6 +8,7 @@ import { MarketingFooter } from "@/components/marketing/Sections";
 export const metadata: Metadata = {
   title: "Política de cookies · Questella",
   description: "Qué cookies usa Questella, para qué sirven y cómo elegir cuáles aceptar.",
+  alternates: { canonical: "/cookies" },
 };
 
 const OWN = [

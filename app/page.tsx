@@ -4,6 +4,9 @@ import { auth } from "@/lib/auth";
 import { getLang } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { getContent } from "@/components/marketing/content";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageMetadata } from "@/lib/seo";
+import { homeStructuredData } from "@/lib/structured-data";
 import { HeroCanvas } from "@/components/marketing/HeroCanvas";
 import { MarketingNav } from "@/components/marketing/Nav";
 import {
@@ -19,8 +22,16 @@ import {
 } from "@/components/marketing/Sections";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = getContent(await getLang());
-  return { title: t.meta.homeTitle, description: t.meta.homeDescription };
+  const lang = await getLang();
+  const t = getContent(lang);
+  return pageMetadata({
+    lang,
+    path: "/",
+    title: t.meta.homeTitle,
+    description: t.meta.homeDescription,
+    ogTitle: t.meta.ogTitle,
+    ogDescription: t.meta.ogDescription,
+  });
 }
 
 export default async function Home() {
@@ -31,6 +42,7 @@ export default async function Home() {
 
   return (
     <div lang={lang} className="flex flex-1 flex-col">
+      <JsonLd data={homeStructuredData(lang, t)} />
       <MarketingNav loggedIn={loggedIn} lang={lang} t={t.nav} />
       <main className="flex-1">
         <section className="mx-auto w-full max-w-6xl px-6 pt-20 pb-14 md:pt-28">

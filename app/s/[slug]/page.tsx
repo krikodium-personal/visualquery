@@ -48,7 +48,9 @@ export async function generateMetadata({
     },
   });
   const survey = collector?.survey;
-  if (!survey || survey.status === "draft") return {};
+  // Surveys are our users' content, not Questella pages: link previews yes, search results no.
+  const robots = { index: false, follow: false };
+  if (!survey || survey.status === "draft") return { robots };
 
   const title = survey.shareTitle || survey.title;
   const description = survey.shareDescription || survey.description || undefined;
@@ -59,6 +61,7 @@ export async function generateMetadata({
     ...(origin ? { metadataBase: new URL(origin) } : {}),
     title,
     description,
+    robots,
     openGraph: { title, description, type: "website", images },
     twitter: { card: images ? "summary_large_image" : "summary", title, description, images },
   };
