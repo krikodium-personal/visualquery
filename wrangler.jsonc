@@ -18,8 +18,11 @@
   "vars": {
     "AUTH_URL": "https://survey.excelcius.me",
     "NEXTAUTH_URL": "https://survey.excelcius.me",
-    "AUTH_TRUST_HOST": "true"
+    "AUTH_TRUST_HOST": "true",
+    "TURNSTILE_SITEKEY": "0x4AAAAAAG5YwL7emEelueKX"
   },
+  // Mails de la app (recuperar contraseña) con Cloudflare Email Service; dominio verificado excelcius.me.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["no-reply@excelcius.me"] }],
   "triggers": { "crons": ["*/5 * * * *"] },
   "observability": {
     "enabled": true

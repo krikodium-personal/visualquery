@@ -16,7 +16,12 @@ model User {
   createdAt       DateTime @default(now())
   // Plan de la cuenta: free | pro | business | enterprise (ver lib/plans.ts). Sin cobros todavía: se cambia a mano.
   plan            String   @default("free")
+  // Se actualiza al cambiar la contraseña por el enlace de recuperación: las sesiones iniciadas antes dejan de valer.
+  passwordChangedAt DateTime?
+  // false = cuenta creada con Google, sin contraseña propia (el passwordHash es un valor aleatorio inutilizable).
+  hasPassword       Boolean   @default(true)
 
+  passwordResetTokens  PasswordResetToken[]
   surveys              Survey[]
   surveyGroups         SurveyGroup[]
   notificationSettings SurveyNotificationSetting[]
@@ -26,6 +31,31 @@ model User {
   comments             SurveyComment[]
   aiGenerations        AiGeneration[]
   automations          Automation[]
+}
+
+// Enlace de recuperación de contraseña: de un solo uso y de vida corta. Solo se guarda el hash del token.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Pedidos de recuperación aceptados, para limitar por IP y por email. Guarda hashes, nunca la IP ni el email en claro.
+model PasswordResetAttempt {
+  id        String   @id @default(cuid())
+  ipHash    String
+  emailHash String
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+  @@index([emailHash, createdAt])
 }
 
 enum SurveyStatus {

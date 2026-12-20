@@ -66,17 +66,28 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const name = typeof profile?.name === "string" ? profile.name : null;
         // Unusable password: this account signs in through the provider.
         const passwordHash = await bcrypt.hash(randomBytes(32).toString("hex"), 10);
-        await prisma.user.create({ data: { email, name, passwordHash } });
+        await prisma.user.create({ data: { email, name, passwordHash, hasPassword: false } });
       }
       return true;
     },
     async jwt({ token, user, account, profile }) {
       if (account && account.provider !== "credentials") {
         const email = typeof profile?.email === "string" ? profile.email.toLowerCase() : null;
-        const dbUser = email ? await prisma.user.findUnique({ where: { email }, select: { id: true } }) : null;
-        if (dbUser) token.id = dbUser.id;
+        const dbUser = email
+          ? await prisma.user.findUnique({ where: { email }, select: { id: true, passwordChangedAt: true } })
+          : null;
+        if (dbUser) {
+          token.id = dbUser.id;
+          token.pca = dbUser.passwordChangedAt?.getTime() ?? 0;
+        }
       } else if (user) {
         token.id = user.id;
+        const dbUser = await prisma.user.findUnique({ where: { id: user.id as string }, select: { passwordChangedAt: true } });
+        token.pca = dbUser?.passwordChangedAt?.getTime() ?? 0;
+      } else if (token.id) {
+        // Sesión ya iniciada: si la contraseña se cambió después de emitirla (recuperación), deja de valer.
+        const dbUser = await prisma.user.findUnique({ where: { id: token.id as string }, select: { passwordChangedAt: true } });
+        if (!dbUser || (dbUser.passwordChangedAt?.getTime() ?? 0) !== ((token.pca as number | undefined) ?? 0)) return null;
       }
       return token;
     },
