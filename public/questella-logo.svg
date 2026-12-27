@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="915" height="1192" viewBox="150 28 915 1192" role="img" aria-label="Questella">
+<style>
+  /* Ciclo de 5 s: 2,8 s de dibujo y 2,2 s quieto antes de volver a empezar. */
+  @keyframes pop-start {
+    0% {transform:scale(0);animation-timing-function:cubic-bezier(.24,.68,.38,1)}
+    4.8% {transform:scale(1.075);animation-timing-function:cubic-bezier(.36,0,.3,1)}
+    8%, 100% {transform:scale(1)}
+  }
+  @keyframes pop-end {
+    0%, 48.4% {transform:scale(0);animation-timing-function:cubic-bezier(.24,.68,.38,1)}
+    53.2% {transform:scale(1.075);animation-timing-function:cubic-bezier(.36,0,.3,1)}
+    56.4%, 100% {transform:scale(1)}
+  }
+  @keyframes reveal {
+    0%, 6.4% {stroke-dashoffset:1;animation-timing-function:ease-in-out}
+    47.6%, 100% {stroke-dashoffset:0}
+  }
+  @keyframes tip {
+    0%, 6.4% {stroke-width:0;animation-timing-function:ease-in-out}
+    9.2%, 100% {stroke-width:91}
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .start {animation:pop-start 5s infinite both}
+    .line {stroke-dasharray:1 2;animation:reveal 5s infinite both, tip 5s infinite both}
+    .end {animation:pop-end 5s infinite both}
+  }
+</style>
+  <g transform="translate(0 -103)">
+  <path class="line" pathLength="1" fill="none" stroke="#3104F6" stroke-width="91" stroke-linecap="round" stroke-linejoin="round" d="M219 569
+    C219 356 399 183 620 183
+    C839 183 1017 358 1017 572
+    C1017 778 834 962 638 962
+    C549 962 492 910 492 844
+    C492 784 543 734 604 734
+    C665 734 713 783 713 844
+    V1097"/>
+<g transform="translate(219 728.5)"><circle class="start" r="66" fill="#FF3345"/></g>
+<g transform="translate(713 1256.5)"><circle class="end" r="66" fill="#00BF70"/></g>
+</g>
+</svg>

@@ -39,9 +39,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
       <header className="shrink-0 border-b bg-background">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-6 py-4">
           <Link href="/dashboard">
-          <span className="flex flex-col leading-tight">
-            <span className="text-base font-semibold tracking-tight">Questella</span>
-            <span className="text-[10px] font-normal tracking-wide text-muted-foreground">Ask. Connect. Discover</span>
+          <span className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/questella-logo.svg" alt="" width={37} height={48} className="h-12 w-auto shrink-0" />
+            <span className="flex flex-col leading-tight">
+              <span className="text-base font-semibold tracking-tight">Questella</span>
+              <span className="text-[10px] font-normal tracking-wide text-muted-foreground">Ask. Connect. Discover</span>
+            </span>
           </span>
           </Link>
           <MainNav />

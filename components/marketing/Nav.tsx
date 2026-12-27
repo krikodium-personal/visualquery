@@ -37,9 +37,13 @@ export async function MarketingNav({
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-3">
         <Link href="/">
-          <span className="flex flex-col leading-tight">
-            <span className="text-lg font-semibold tracking-tight">Questella</span>
-            <span className="text-[10px] font-normal tracking-wide text-muted-foreground">Ask. Connect. Discover</span>
+          <span className="flex items-center gap-2.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/questella-logo.svg" alt="" width={37} height={48} className="h-12 w-auto shrink-0" />
+            <span className="flex flex-col leading-tight">
+              <span className="text-lg font-semibold tracking-tight">Questella</span>
+              <span className="text-[10px] font-normal tracking-wide text-muted-foreground">Ask. Connect. Discover</span>
+            </span>
           </span>
         </Link>
         <nav aria-label={t.mainNav} className="hidden items-center gap-6 text-sm text-muted-foreground md:flex">
