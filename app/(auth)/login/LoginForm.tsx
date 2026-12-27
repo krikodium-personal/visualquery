@@ -44,7 +44,12 @@ export function LoginForm({ justReset }: { justReset: boolean }) {
       </div>
       <Card className="w-full max-w-sm">
         <CardHeader className="gap-3">
-          <p className="text-3xl font-bold tracking-tight">Questella</p>
+          <div className="flex flex-col items-center gap-2 text-center leading-tight">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/questella-logo.svg" alt="" width={74} height={96} className="h-24 w-auto" />
+            <p className="text-3xl font-bold tracking-tight">Questella</p>
+            <p className="text-sm tracking-wide text-muted-foreground">Ask. Connect. Discover</p>
+          </div>
           <div className="space-y-1.5">
             <CardTitle>Iniciar sesión</CardTitle>
             <CardDescription>Entra para armar y gestionar tus encuestas.</CardDescription>
